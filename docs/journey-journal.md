@@ -208,3 +208,18 @@ Qualquer alteração futura relevante no projeto ou pós-publicação deverá ad
 - **Evidências:** [Saída observada / relatório]
 - **Pendências:** [O que permanece em aberto]
 ```
+
+---
+
+### Atualização — 2026-12-15 | Publicação Autorizada no GitHub Pages & Validação Ao Vivo
+- **Data:** 2026-12-15
+- **Etapa:** Publicação controlada do portfólio sanitizado e ativação do GitHub Pages (após autorização da contratante).
+- **Problema ou necessidade:** Disponibilizar o estudo de caso bilíngue e o painel interativo em URL HTTPS acessível em computador e celular, preservando integralmente os dados privados fora do repositório.
+- **Minha decisão ou orientação:** Após receber autorização da cliente para integração sanitizada sem dados identificáveis, aprovei o envio exclusivo da pasta `ecommerce-data-quality-ux-audit\` para o repositório público `GOMESAI/ecommerce-data-quality-ux-audit` e validação pós-deploy.
+- **Participação do LLM:** Executou auditoria pré-init (`EXIT CODE 0`), inicializou `.git` isolado na pasta sanitizada (`33` arquivos), realizou `git push` para `main`, configurou GitHub Pages e conduziu validação completa em produção via Chromium.
+- **Solução implementada:** Repositório publicado em `https://github.com/GOMESAI/ecommerce-data-quality-ux-audit` e servido via GitHub Pages HTTPS em `https://gomesai.github.io/ecommerce-data-quality-ux-audit/`.
+- **Arquivos afetados:** `.git` (restrito a `ecommerce-data-quality-ux-audit\`), `README.md`, `README.en.md`, `tests/public-validation-checklist.md`, `tests/public-validation-checklist.en.md`, `docs/journey-journal.md` e `docs/journey-journal.en.md`.
+- **Testes executados:** Scanner anti-vazamento (`--post-init`), inspeção ao vivo em `https://gomesai.github.io/ecommerce-data-quality-ux-audit/` em Desktop (`1280×800`) e Mobile (`390×844`) + requisição de SVG sintético (`E01`).
+- **Resultado:** Aprovado (`200 OK`, `0` erros JS, `1` req HTTP principal + `200 OK` no SVG, `🌐 EN↔PT`, `7/7` diagramas, CSV, template `.txt` e `0` overflow horizontal mobile em PT e EN).
+- **Evidências:** Commit `eb06e85` + novo commit de sincronização documental na branch `main` e execução Chromium `9a2574e5`.
+- **Pendências:** Testes físicos externos em Safari/Edge fora da sandbox; eventuais alterações futuras nas lojas da contratante dependem da Fase 2.

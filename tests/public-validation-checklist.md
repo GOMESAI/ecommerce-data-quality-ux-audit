@@ -3,7 +3,7 @@
 > **[🇧🇷 Português (PT-BR)](./public-validation-checklist.md) | [🇺🇸 English (EN)](./public-validation-checklist.en.md)**  
 > **Pasta Auditada:** `ecommerce-data-quality-ux-audit/` (`33` arquivos bilíngues)  
 > **Data do Último Ciclo de Testes:** 2026-12-15  
-> **Estado de Publicação:** **NÃO PUBLICADO** (`GIT_DIR_EXISTS=False`, `0` commits, `0` pushs)
+> **Estado de Publicação:** **PUBLICADO & VALIDADO AO VIVO** em [https://gomesai.github.io/ecommerce-data-quality-ux-audit/](https://gomesai.github.io/ecommerce-data-quality-ux-audit/) (branch `main`, GitHub Pages HTTPS)
 
 ---
 
@@ -18,10 +18,10 @@
 
 ---
 
-## 2. Resultados dos Testes Ao Vivo em Navegador (Chromium `127.0.0.1:8770`)
+## 2. Resultados dos Testes Ao Vivo em Navegador (Chromium em `127.0.0.1:8770` e Produção `https://gomesai.github.io/ecommerce-data-quality-ux-audit/`)
 | Teste Funcional / Responsivo | Escopo | Resultado Observado |
 | :--- | :--- | :--- |
-| Carga HTTP limpa (`1` requisição HTTP, `200 OK`, `0` erros JS) | Desktop (`1280×800`) | **APROVADO** *(via `waitUntil: 'commit'` + espera `#sec-01`; chamada padrão `load` atingiu timeout na sandbox)* |
+| Carga HTTP limpa (`1` requisição HTTP, `200 OK`, `0` erros JS) | Desktop (`1280×800`) | **APROVADO em Produção GitHub Pages (`200 OK`, `0` erros JS, `0` CDNs)** |
 | Alternador bilíngue `🌐 EN / PT` na barra superior | Desktop & Mobile | **APROVADO (`pt-BR ↔ en`, banners, sidebar, SVGs e botões)** |
 | Navegação nas `12` seções + `#backHomeBtn` + referências | Desktop (`1280×800`) | **APROVADO (`12/12` seções + link `journey-journal` em `#sec-12`)** |
 | KPIs dinâmicos (`ALL`, `Loja A`, `Loja B`) + `2` gráficos SVG | Seção 3 | **APROVADO (`35/28/7`, `20/16/4`, `15/12/3` + `2` SVGs bilíngues)** |

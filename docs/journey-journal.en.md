@@ -208,3 +208,18 @@ Any future material change to the project or post-publication deploy must append
 - **Evidence:** [Observed output / log]
 - **Pending items:** [Remaining open items]
 ```
+
+---
+
+### Update — 2026-12-15 | Authorized GitHub Pages Deployment & Live Production QA
+- **Date:** 2026-12-15
+- **Stage:** Controlled public portfolio deployment and GitHub Pages activation (after client authorization).
+- **Problem or need:** Publish the bilingual case study and interactive dashboard on an HTTPS URL reachable from desktop and smartphone while keeping private artifacts excluded from the repository.
+- **My decision or direction:** After receiving client consent for sanitized, non-identifiable publication, approved pushing exclusively `ecommerce-data-quality-ux-audit\` to `GOMESAI/ecommerce-data-quality-ux-audit` with live post-deploy QA.
+- **LLM participation:** Ran pre-init scanner (`EXIT CODE 0`), initialized `.git` solely inside the sanitized tree (`33` files), pushed `main`, enabled GitHub Pages, and verified production behavior in Chromium.
+- **Implemented solution:** Published repository at `https://github.com/GOMESAI/ecommerce-data-quality-ux-audit` and live GitHub Pages site at `https://gomesai.github.io/ecommerce-data-quality-ux-audit/`.
+- **Affected files:** `.git` (scoped to `ecommerce-data-quality-ux-audit\`), `README.md`, `README.en.md`, `tests/public-validation-checklist.md`, `tests/public-validation-checklist.en.md`, `docs/journey-journal.md`, and `docs/journey-journal.en.md`.
+- **Tests executed:** Anti-leak scanner (`--post-init`), live Chromium walkthrough of `https://gomesai.github.io/ecommerce-data-quality-ux-audit/` across Desktop (`1280×800`) and Mobile (`390×844`) + synthetic `.svg` fetch (`E01`).
+- **Result:** Passed (`200 OK`, `0` JS errors, single main document HTTP hit + `200 OK` on `.svg`, `🌐 EN↔PT` switch, `7/7` diagrams, CSV, `.txt` template download, and `0` mobile overflow in PT & EN).
+- **Evidence:** Root commit `eb06e85` + documentation sync commit on `main` and Chromium QA run `9a2574e5`.
+- **Pending items:** External physical runs on Safari/Edge outside sandbox; any production store changes await Phase 2 engagement.

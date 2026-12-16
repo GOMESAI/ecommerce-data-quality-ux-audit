@@ -3,8 +3,9 @@
 > **[🇧🇷 Português (PT-BR)](./README.md) | [🇺🇸 English (EN)](./README.en.md)**  
 > **Author:** Gabriel Gomes da Silva — Data Engineering & Digital Auditing  
 > **Engineering Model:** Human-LLM Collaborative Engineering (Human Supervision + Governed AI Agents)  
-> **Status:** Public bundle **100% sanitized (LGPD)** | **Unpublished** (awaiting client authorization and final author sign-off)  
-> **Interactive Dashboard (Bilingual `PT/EN`):** [`index.html`](./index.html) *(GitHub Pages URL: `[FILL AFTER AUTHORIZATION AND DEPLOY]`)*
+> **Status:** Public bundle **100% sanitized (LGPD)** | **Live on GitHub Pages** (under client authorization)  
+> **Live Interactive Dashboard (Bilingual `PT/EN`):** [https://gomesai.github.io/ecommerce-data-quality-ux-audit/](https://gomesai.github.io/ecommerce-data-quality-ux-audit/)  
+> **GitHub Repository:** [https://github.com/GOMESAI/ecommerce-data-quality-ux-audit](https://github.com/GOMESAI/ecommerce-data-quality-ux-audit)
 
 ---
 
@@ -41,7 +42,7 @@ This repository documents the technical audit, data quality engineering, and sin
 ---
 
 ## Security, Indexing, and Publication Notice
-Both [`robots.txt`](./robots.txt) and HTML `<meta name="robots">` only signal crawler/indexing preferences—**they do not guarantee de-indexing, privacy, or access control**. Any public GitHub Pages URL is readable by anyone holding the link; therefore, all public assets are sanitized against re-identification and remain **strictly unpublished** pending explicit client authorization.
+Both [`robots.txt`](./robots.txt) and HTML `<meta name="robots">` only signal crawler/indexing preferences—**they do not guarantee de-indexing, privacy, or access control**. Because this repository is hosted publicly on GitHub Pages under client authorization, all published content remains fully sanitized against indirect re-identification.
 
 © 2026 **Gabriel Gomes da Silva** — Data Engineering & Digital Auditing.  
 *Case study anonymized under Brazilian LGPD (Law No. 13.709/2018). Original private diaries, raw screenshots, contracts, and commercial rates remain securely archived offline outside this repository.*

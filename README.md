@@ -3,8 +3,9 @@
 > **[🇧🇷 Português (PT-BR)](./README.md) | [🇺🇸 English (EN)](./README.en.md)**  
 > **Autor:** Gabriel Gomes da Silva — Engenharia de Dados & Auditoria Digital  
 > **Modelo de Engenharia:** Human-LLM Collaborative Engineering (Supervisão Humana + Agentes sob Governança)  
-> **Status:** Pacote público **100% sanitizado (LGPD)** | **Não publicado** (aguardando autorização específica da contratante e confirmação final do autor)  
-> **Painel Interativo (Bilíngue `PT/EN`):** [`index.html`](./index.html) *(URL GitHub Pages: `[PREENCHER APÓS AUTORIZAÇÃO E DEPLOY]`)*
+> **Status:** Pacote público **100% sanitizado (LGPD)** | **Publicado no GitHub Pages** (mediante autorização da contratante)  
+> **Painel Interativo Ao Vivo (Bilíngue `PT/EN`):** [https://gomesai.github.io/ecommerce-data-quality-ux-audit/](https://gomesai.github.io/ecommerce-data-quality-ux-audit/)  
+> **Repositório GitHub:** [https://github.com/GOMESAI/ecommerce-data-quality-ux-audit](https://github.com/GOMESAI/ecommerce-data-quality-ux-audit)
 
 ---
 
@@ -41,7 +42,7 @@ Este repositório documenta a auditoria técnica, a engenharia de dados e a cons
 ---
 
 ## Nota de Segurança, Indexação e Publicação
-O arquivo [`robots.txt`](./robots.txt) e as tags `<meta name="robots">` tratam apenas de rastreamento/indexação por buscadores — **não garantem desindexação absoluta, privacidade ou controle de acesso**. Qualquer URL pública no GitHub Pages torna o conteúdo acessível a quem possuir o link; por isso todo o repositório é pré-sanitizado contra reidentificação e permanece **localmente bloqueado** até autorização específica da contratante.
+O arquivo [`robots.txt`](./robots.txt) e as tags `<meta name="robots">` tratam apenas de rastreamento/indexação por buscadores — **não garantem desindexação absoluta, privacidade ou controle de acesso**. Como o repositório está publicado em GitHub Pages público mediante autorização da contratante, todo o conteúdo segue integralmente sanitizado contra reidentificação.
 
 © 2026 **Gabriel Gomes da Silva** — Engenharia de Dados & Auditoria Digital.  
 *Estudo de caso anonimizado conforme LGPD (Lei nº 13.709/2018). Diários privados originais, capturas reais, contratos e valores comerciais permanecem em custódia privada fora deste repositório.*
