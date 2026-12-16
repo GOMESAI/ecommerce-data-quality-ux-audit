@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420">
+  <defs>
+    <linearGradient id="hdr_E04" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091e1c"/>
+      <stop offset="100%" stop-color="#123c37"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="420" rx="14" fill="#f1f5f4"/>
+  <rect width="720" height="72" rx="14" fill="url(#hdr_E04)"/>
+  <rect y="58" width="720" height="14" fill="#0e2e2a"/>
+  <text x="24" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">E04 — Colisão Visual Mobile &amp; Alvos de Toque (390×844)</text>
+  <text x="24" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#99c2bd">Loja B (Moda Festa) • Frente 7 (Responsividade Smartphone)</text>
+  <rect x="548" y="18" width="150" height="28" rx="14" fill="#2563eb"/>
+  <text x="623" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">MÉDIA • P2</text>
+  
+  <rect x="44" y="90" width="210" height="272" rx="18" fill="#ffffff" stroke="#0f2320" stroke-width="3"/>
+  <rect x="60" y="106" width="178" height="30" rx="6" fill="#0f2320"/>
+  <text x="149" y="125" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#ffffff">Viewport 390×844</text>
+  <rect x="60" y="148" width="178" height="62" rx="6" fill="#e2ece9"/>
+  <text x="149" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#0f2320">Área Produto + Preço Pix</text>
+  <rect x="60" y="220" width="178" height="28" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="149" y="238" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#92400e">Botão &lt; 44px (além de barra cortada)</text>
+  <rect x="52" y="286" width="194" height="62" rx="8" fill="rgba(15,35,32,0.92)"/>
+  <text x="149" y="312" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#fef08a">AVISO DE COOKIES FIXO</text>
+  <text x="149" y="330" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#ffffff">Sobrepõe preço Pix e CTA</text>
+
+  <rect x="290" y="92" width="406" height="268" rx="10" fill="#ffffff" stroke="#cfe0dc"/>
+  <text x="308" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0f2320">Critérios Auditados de Ergonomia Mobile</text>
+  <text x="308" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">1. Sobreposição z-index: faixa de cookies bloqueia leitura do preço Pix.</text>
+  <text x="308" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">2. WCAG 2.5.5 / Mobile UX: alvos interativos abaixo de 44×44 px.</text>
+  <text x="308" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">3. Correção via CSS Avançado (Escopo Base — Faixa Painel):</text>
+  <text x="322" y="226" font-family="Consolas, monospace" font-size="11.5" fill="#0f766e">min-height: 44px; padding-bottom: respiro seguro;</text>
+  <text x="308" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#4b635e">• Preserva integridade de compra em telas estreitas sem alterar checkout.</text>
+  <rect x="308" y="284" width="370" height="54" rx="8" fill="#dbeafe"/>
+  <text x="493" y="308" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e40af">Critério de Aceite Pós-Correção</text>
+  <text x="493" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#1e40af">Zero obstrução de preço/CTA + 0 overflow horizontal em 390 px</text>
+            
+  <rect x="20" y="376" width="680" height="28" rx="6" fill="#e2ece9"/>
+  <text x="360" y="394" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f2320">Diagrama técnico sintético sanitizado (Portfólio) — Evidência original sob sigilo privado (LGPD)</text>
+</svg>

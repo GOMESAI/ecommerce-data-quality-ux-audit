@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420">
+  <defs>
+    <linearGradient id="hdr_E08" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091e1c"/>
+      <stop offset="100%" stop-color="#123c37"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="420" rx="14" fill="#f1f5f4"/>
+  <rect width="720" height="72" rx="14" fill="url(#hdr_E08)"/>
+  <rect y="58" width="720" height="14" fill="#0e2e2a"/>
+  <text x="24" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">E08 — Referência Positiva: PDP Mobile &amp; Frete Funcional</text>
+  <text x="24" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#99c2bd">Loja A (Moda Casual) • Baseline Positivo a Preservar</text>
+  <rect x="548" y="18" width="150" height="28" rx="14" fill="#16a34a"/>
+  <text x="623" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">PONTO FORTE</text>
+  
+  <rect x="44" y="92" width="210" height="268" rx="18" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>
+  <rect x="60" y="108" width="178" height="28" rx="6" fill="#166534"/>
+  <text x="149" y="126" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">PDP Mobile Limpa (390 px)</text>
+  <rect x="60" y="146" width="178" height="58" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="149" y="172" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#166534">Foto + Medidas + Preço Pix</text>
+  <text x="149" y="190" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#166534">Hierarquia visual preservada</text>
+  <rect x="60" y="214" width="178" height="128" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="72" y="234" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#0f2320">Cálculo CEP (4 opções):</text>
+  <text x="72" y="256" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534">✓ SEDEX</text>
+  <text x="72" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534">✓ PAC</text>
+  <text x="72" y="296" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534">✓ Retirada Gratuita Local</text>
+  <text x="72" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#166534">✓ Entrega Expressa Local</text>
+
+  <rect x="290" y="92" width="406" height="268" rx="10" fill="#ffffff" stroke="#cfe0dc"/>
+  <text x="308" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#166534">Por que documentar Pontos Fortes no Diagnóstico?</text>
+  <text x="308" y="150" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">1. Evita regressões durante as correções da Fase 2 (baseline protegido).</text>
+  <text x="308" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">2. Serve de padrão-ouro interno para replicar boas práticas entre lojas.</text>
+  <text x="308" y="202" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">3. Demonstra que o cálculo de frete multi-modal funciona quando a</text>
+  <text x="322" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">massa do catálogo respeita a unidade correta em quilogramas.</text>
+  <rect x="308" y="250" width="370" height="88" rx="8" fill="#dcfce7"/>
+  <text x="493" y="280" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#166534">Padrão de Referência Validado</text>
+  <text x="493" y="302" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#166534">4 modalidades de entrega ativas + tabela de medidas</text>
+  <text x="493" y="320" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#166534">Consistência total entre vitrine e checkout</text>
+            
+  <rect x="20" y="376" width="680" height="28" rx="6" fill="#e2ece9"/>
+  <text x="360" y="394" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f2320">Diagrama técnico sintético sanitizado (Portfólio) — Evidência original sob sigilo privado (LGPD)</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420">
+  <defs>
+    <linearGradient id="hdr_E03" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091e1c"/>
+      <stop offset="100%" stop-color="#123c37"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="420" rx="14" fill="#f1f5f4"/>
+  <rect width="720" height="72" rx="14" fill="url(#hdr_E03)"/>
+  <rect y="58" width="720" height="14" fill="#0e2e2a"/>
+  <text x="24" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">E03 — E-mails Transacionais (Ativação &amp; Confirmação)</text>
+  <text x="24" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#99c2bd">Loja A (Moda Casual) • Teste E2E de Cadastro Assistido</text>
+  <rect x="548" y="18" width="150" height="28" rx="14" fill="#d97706"/>
+  <text x="623" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">ALTA • P1</text>
+  
+  <rect x="24" y="92" width="320" height="266" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="40" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">Estado Observado (Caixa de Entrada)</text>
+  <rect x="40" y="132" width="286" height="44" rx="6" fill="#fef3c7"/>
+  <text x="50" y="150" font-family="Consolas, monospace" font-size="11" fill="#92400e">From: remetente@plataforma-padrao</text>
+  <text x="50" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#92400e">Entrega: OK (2 e-mails sequenciais)</text>
+  <text x="40" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">✕ Ausência de logomarca da loja</text>
+  <text x="40" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">✕ Sem botão "Ir para a loja" / Minha Conta</text>
+  <text x="40" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">✕ Sem canal oficial na assinatura</text>
+  <text x="40" y="264" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">✕ Domínio remetente genérico da plataforma</text>
+  <text x="40" y="286" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">✕ Rodapé exibe e-mail em provedor gratuito</text>
+
+  <rect x="376" y="92" width="320" height="266" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+  <text x="392" y="118" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f766e">5 Melhorias Arquiteturais Recomendadas</text>
+  <text x="392" y="148" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">1. Identidade visual (logo + paleta) nos templates</text>
+  <text x="392" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">2. CTA direto para vitrine e "Minha conta"</text>
+  <text x="392" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">3. Assinatura com canal oficial e endereço</text>
+  <text x="392" y="232" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">4. Remetente próprio c/ SPF &amp; DKIM (Fase 2)</text>
+  <text x="392" y="260" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">5. E-mail corporativo no rodapé da loja</text>
+  <rect x="392" y="290" width="286" height="44" rx="6" fill="#ccfbf1"/>
+  <text x="535" y="310" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#115e59">Ganha confiança pós-cadastro &amp; entregabilidade</text>
+  <text x="535" y="326" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#115e59">Mitiga dúvidas em pedidos Pix em andamento</text>
+            
+  <rect x="20" y="376" width="680" height="28" rx="6" fill="#e2ece9"/>
+  <text x="360" y="394" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f2320">Diagrama técnico sintético sanitizado (Portfólio) — Evidência original sob sigilo privado (LGPD)</text>
+</svg>

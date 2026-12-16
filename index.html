@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Case Portfólio Sanitizado — Data Quality &amp; UX Audit (Gabriel Gomes da Silva)</title>
+<style>
+
+  :root {
+    --bg: #f1f5f4; --surface: #ffffff; --surface-alt: #eaf1ef; --border: #cfe0dc;
+    --text: #0f2320; --muted: #4b635e;
+    --topbar: linear-gradient(135deg, #091e1c 0%, #0e2e2a 55%, #123c37 100%);
+    --primary: #0d9488; --primary-dark: #0f766e; --cobalt: #2563eb;
+    --ok: #16a34a; --warn: #d97706; --danger: #dc2626;
+    --shadow: 0 4px 14px rgba(12, 38, 35, 0.06); --sidebar-w: 288px;
+  }
+  html[data-theme="dark"] {
+    --bg: #071110; --surface: #0e1e1c; --surface-alt: #142a27; --border: #203d39;
+    --text: #e6f4f1; --muted: #8fb3ac;
+    --topbar: linear-gradient(135deg, #040c0b 0%, #081917 100%);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.56; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--surface-alt); padding: 1px 6px; border-radius: 4px; font-size: 11.8px; color: var(--primary-dark); word-break: break-word; }
+  html[data-theme="dark"] code { color: #5eead4; }
+  #wsTopbar { position: sticky; top: 0; z-index: 60; background: var(--topbar); color: #fff; border-bottom: 3px solid var(--primary); }
+  .ws-topbar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 18px; }
+  .ws-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ws-brand-link { color: #fff; text-decoration: none; display: block; }
+  .ws-brand-title { font-size: 15.5px; font-weight: 700; white-space: nowrap; }
+  .ws-brand-sub { font-size: 11.4px; color: #99c2bd; }
+  .ws-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pill-tag { background: rgba(13,148,136,0.25); color: #ccfbf1; border: 1px solid rgba(94,234,212,0.35); padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .ws-btn { background: rgba(255,255,255,0.09); color: #d6ebe8; border: 1px solid rgba(255,255,255,0.18); padding: 6px 11px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; min-height: 36px; }
+  .ws-btn:hover, .ws-btn:focus-visible { background: rgba(255,255,255,0.22); color: #fff; outline: 2px solid #5eead4; outline-offset: 1px; }
+  .ws-body { display: flex; min-height: calc(100vh - 58px); }
+  #wsSidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); padding: 14px 12px; overflow-y: auto; }
+  #wsSidebar.collapsed { display: none; }
+  .dir-folder { margin-bottom: 10px; }
+  .dir-head { width: 100%; text-align: left; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .dir-items { padding: 5px 0 2px 6px; display: flex; flex-direction: column; gap: 3px; }
+  .dir-folder.closed .dir-items { display: none; }
+  .dir-link { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 7px 10px; border-radius: 7px; text-decoration: none; color: var(--muted); font-size: 12.4px; font-weight: 500; }
+  .dir-link:hover { background: var(--surface-alt); color: var(--text); }
+  .dir-link:focus-visible { outline: 2px solid var(--primary); }
+  .dir-link.active { background: rgba(13,148,136,0.14); color: var(--primary-dark); font-weight: 700; border-left: 3px solid var(--primary); }
+  html[data-theme="dark"] .dir-link.active { color: #5eead4; }
+  .ws-main { flex: 1; min-width: 0; padding: 20px 24px 48px; }
+  .nav-bar-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .breadcrumb { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .back-home-btn { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); color: var(--primary-dark); border: 1px solid var(--primary); padding: 6px 12px; border-radius: 8px; font-size: 12.4px; font-weight: 700; text-decoration: none; cursor: pointer; }
+  .back-home-btn:hover { background: var(--primary); color: #fff; }
+  .back-home-btn.hidden { display: none; }
+  .view-footer-nav { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+  .q-card.glow { border-top: 3px solid var(--primary); }
+  .q-card h1 { font-size: 21px; margin-bottom: 6px; }
+  .q-card h2 { font-size: 17px; margin-bottom: 10px; }
+  .q-card h3 { font-size: 14.6px; margin: 12px 0 6px; color: var(--primary-dark); }
+  html[data-theme="dark"] .q-card h3 { color: #5eead4; }
+  .q-card p, .q-card li { font-size: 13.7px; margin-bottom: 6px; }
+  .q-card ul, .q-card ol { padding-left: 20px; }
+  .callout-box { border-left: 4px solid var(--primary); background: var(--surface-alt); border-radius: 0 10px 10px 0; padding: 13px 16px; margin-bottom: 16px; font-size: 13.6px; }
+  .callout-box.warn { border-left-color: var(--warn); }
+  .callout-box.danger { border-left-color: var(--danger); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi-tile { background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 11px; padding: 13px 15px; box-shadow: var(--shadow); }
+  .kpi-tile.warn { border-top-color: var(--warn); background: linear-gradient(180deg, rgba(217,119,6,0.06) 0%, var(--surface) 45%); }
+  .kpi-tile.ok { border-top-color: var(--ok); background: linear-gradient(180deg, rgba(22,163,74,0.06) 0%, var(--surface) 45%); }
+  .kpi-tile.cobalt { border-top-color: var(--cobalt); background: linear-gradient(180deg, rgba(37,99,235,0.06) 0%, var(--surface) 45%); }
+  .kpi-tile.danger { border-top-color: var(--danger); background: linear-gradient(180deg, rgba(220,38,38,0.06) 0%, var(--surface) 45%); }
+  .kpi-tile .kl { font-size: 10.8px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+  .kpi-tile .kv { font-size: 23px; font-weight: 800; margin: 3px 0; white-space: nowrap; color: var(--text); }
+  .kpi-tile.ok .kv { color: var(--ok); } .kpi-tile.warn .kv { color: var(--warn); } .kpi-tile.cobalt .kv { color: var(--cobalt); } .kpi-tile.danger .kv { color: var(--danger); }
+  .kpi-tile .ks { font-size: 11.6px; color: var(--muted); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 700; white-space: nowrap; }
+  .b-ok { background: #dcfce7; color: #166534; } .b-warn { background: #fef3c7; color: #92400e; }
+  .b-danger { background: #fee2e2; color: #991b1b; } .b-info { background: #ccfbf1; color: #115e59; }
+  .b-med { background: #dbeafe; color: #1e40af; } .b-priv { background: #e2e8f0; color: #1e293b; }
+  .btn-act { display: inline-flex; align-items: center; justify-content: center; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 8px; font-size: 12.4px; font-weight: 600; text-decoration: none; cursor: pointer; margin: 0 5px 5px 0; }
+  .btn-act:hover, .btn-act:focus-visible { border-color: var(--primary); color: var(--primary-dark); outline: 2px solid rgba(13,148,136,0.35); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-dark); color: #fff; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: center; }
+  .filters input, .filters select { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+  .filters input { flex: 1; min-width: 180px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+  th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  th { background: var(--surface-alt); white-space: nowrap; }
+  tbody tr:hover td { background: rgba(13, 148, 136, 0.04); }
+  .nowrap { white-space: nowrap; }
+  .chart-wrap { width: 100%; max-width: 520px; margin: 8px auto; }
+  .chart-note { font-size: 12.4px; color: var(--muted); margin-top: 8px; background: var(--surface-alt); padding: 8px 10px; border-radius: 8px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+  .ev-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+  .ev-img { background: var(--surface-alt); max-height: 260px; display: flex; justify-content: center; cursor: zoom-in; overflow: hidden; }
+  .ev-img img { max-width: 100%; max-height: 260px; object-fit: contain; }
+  .ev-body { padding: 14px; } .ev-body h4 { font-size: 14.2px; margin: 8px 0 6px; }
+  .ev-body p { font-size: 12.8px; color: var(--muted); word-break: break-word; margin-bottom: 6px; }
+  .lbl { font-weight: 700; color: var(--primary-dark); font-size: 11.2px; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 8px; }
+  html[data-theme="dark"] .lbl { color: #5eead4; }
+  .termo-sheet { background: var(--surface); border: 2px solid var(--primary-dark); border-radius: 12px; padding: 18px 20px; margin-top: 12px; }
+  .termo-banner { background: #0f766e; color: #fff; text-align: center; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 6px; margin-bottom: 12px; letter-spacing: 0.04em; }
+  .sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; margin-top: 10px; }
+  .sig-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface-alt); }
+  .sig-space { height: 54px; border-bottom: 1px solid var(--text); margin: 8px 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); font-style: italic; }
+  .empty-state { padding: 24px; text-align: center; color: var(--muted); font-size: 13.5px; }
+  #searchModal { display: none; position: fixed; inset: 0; background: rgba(6,20,18,0.72); z-index: 90; align-items: flex-start; justify-content: center; padding: 50px 14px; }
+  #searchModal.open { display: flex; }
+  .s-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: min(660px, 100%); padding: 16px; box-shadow: 0 16px 40px rgba(0,0,0,0.28); }
+  .s-box input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--bg); color: var(--text); margin-bottom: 10px; }
+  .s-res { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .s-item { padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; text-decoration: none; color: var(--text); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .s-item:hover { border-color: var(--primary); background: var(--surface-alt); }
+  #lb { display: none; position: fixed; inset: 0; background: rgba(6,20,18,0.93); z-index: 95; align-items: center; justify-content: center; flex-direction: column; gap: 10px; padding: 16px; }
+  #lb.open { display: flex; }
+  #lb img { max-width: 94vw; max-height: 76vh; border-radius: 6px; background: #fff; }
+  #lbCap { color: #e6f4f1; font-size: 13px; text-align: center; max-width: 720px; }
+  .lb-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .lb-btn { background: #fff; color: #0c2623; border: none; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; font-size: 12px; color: var(--muted); }
+  .print-header-only { display: none; }
+  @media (max-width: 768px) {
+    .ws-topbar-inner { padding: 8px 12px; gap: 6px; }
+    .ws-brand { flex: 1 1 auto; min-width: 0; }
+    .ws-brand-link { min-width: 0; max-width: 100%; }
+    .ws-brand-sub, .pill-tag { display: none; }
+    .ws-brand-title { font-size: 13.5px; line-height: 1.22; white-space: normal; }
+    .ws-btn { padding: 5px 7px; font-size: 11px; min-height: 36px; }
+    .ws-body { flex-direction: column; }
+    #wsSidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    .ws-main { padding: 14px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .filters { flex-direction: column; align-items: stretch; }
+    .filters input, .filters select { width: 100%; min-width: 0; min-height: 44px; }
+    .btn-act, .back-home-btn { min-height: 44px; }
+    table { font-size: 12px; } th, td { padding: 8px; }
+  }
+  @media print {
+    body { background: #fff !important; color: #111 !important; }
+    #wsTopbar, #wsSidebar, .nav-bar-top, .filters, .btn-act, .back-home-btn, .view-footer-nav, #searchModal, #lb { display: none !important; }
+    .print-header-only { display: block !important; border-bottom: 2px solid #0f2320; padding-bottom: 8px; margin-bottom: 14px; font-size: 12px; }
+    .view { display: block !important; page-break-after: auto; }
+    body.print-termo-only .view:not(#sec-11),
+    body.print-termo-only .not-termo-print { display: none !important; }
+    .q-card, .ev-card, .termo-sheet { box-shadow: none !important; break-inside: avoid; }
+  }
+
+</style>
+</head>
+<body>
+
+<header id="wsTopbar">
+  <div class="ws-topbar-inner">
+    <div class="ws-brand">
+      <button class="ws-btn" onclick="toggleSidebar()" title="Mostrar ou ocultar menu de seções" aria-label="Menu de navegação">☰ Menu</button>
+      <a class="ws-brand-link" href="#sec-01">
+        <div class="ws-brand-title" id="brandTitle">Case Portfólio — Auditoria de Dados &amp; UX E-commerce</div>
+        <div class="ws-brand-sub" id="brandSub">Lojas A &amp; B (Anonimizado) | Gabriel Gomes da Silva • Engenharia de Dados</div>
+      </a>
+    </div>
+    <div class="ws-controls">
+      <span class="pill-tag" id="pillTag">Case Sanitizado • LGPD</span>
+      <button class="ws-btn" onclick="toggleLang()" id="langBtn" aria-label="Alternar idioma PT/EN">🌐 EN</button>
+      <button class="ws-btn" onclick="openSearch()" id="searchBtn" aria-label="Pesquisar no painel">🔍 Buscar</button>
+      <button class="ws-btn" onclick="toggleTheme()" id="themeBtn" aria-label="Alternar tema claro e escuro">🌙</button>
+      <button class="ws-btn" onclick="printFullReport()" id="printBtn" aria-label="Imprimir ou salvar em PDF">🖨 Salvar PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="ws-body" id="wsAppShell">
+  <aside id="wsSidebar" aria-label="Navegação por seções">
+    <div class="dir-folder">
+      <button class="dir-head" onclick="this.parentElement.classList.toggle('closed')">Visão Executiva <span>▾</span></button>
+      <div class="dir-items">
+        <a class="dir-link" href="#sec-01" data-route="sec-01">1. Apresentação &amp; Portfólio <span class="badge b-ok">Início</span></a>
+        <a class="dir-link" href="#sec-02" data-route="sec-02">2. Resumo (Funil 48 → 35)</a>
+        <a class="dir-link" href="#sec-03" data-route="sec-03">3. Indicadores Consolidados</a>
+        <a class="dir-link" href="#sec-04" data-route="sec-04">4. Comparativo Lojas A &amp; B</a>
+      </div>
+    </div>
+    <div class="dir-folder">
+      <button class="dir-head" onclick="this.parentElement.classList.toggle('closed')">Achados &amp; Evidências <span>▾</span></button>
+      <div class="dir-items">
+        <a class="dir-link" href="#sec-05" data-route="sec-05">5. Data Quality &amp; UX</a>
+        <a class="dir-link" href="#sec-06" data-route="sec-06">6. Classificação por Criticidade</a>
+        <a class="dir-link" href="#sec-07" data-route="sec-07">7. Diagramas Técnicos (7)</a>
+        <a class="dir-link" href="#sec-08" data-route="sec-08">8. Matriz de Melhorias (35)</a>
+      </div>
+    </div>
+    <div class="dir-folder">
+      <button class="dir-head" onclick="this.parentElement.classList.toggle('closed')">Engenharia &amp; Governança <span>▾</span></button>
+      <div class="dir-items">
+        <a class="dir-link" href="#sec-09" data-route="sec-09">9. Dependências &amp; Segurança</a>
+        <a class="dir-link" href="#sec-10" data-route="sec-10">10. Plano em 4 Ondas</a>
+        <a class="dir-link" href="#sec-11" data-route="sec-11">11. Governança Fase 2 (Modelo)</a>
+        <a class="dir-link" href="#sec-12" data-route="sec-12">12. 8 Frentes de Engenharia</a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="ws-main">
+    <div class="print-header-only">
+      <strong>Case Portfólio Sanitizado — Data Quality &amp; UX Audit em E-commerce (Lojas A &amp; B)</strong><br>
+      Versão: PORTFÓLIO SANITIZADO v2.0 (Estrutura Seção 11) | Ciclo: Dezembro/2026 | Responsável: Gabriel Gomes da Silva
+    </div>
+
+    <div class="nav-bar-top">
+      <div class="breadcrumb" id="wsBreadcrumb">1. Apresentação &amp; Resumo Técnico</div>
+      <a class="back-home-btn hidden" id="backHomeBtn" href="#sec-01">← Voltar à Apresentação</a>
+    </div>
+
+    <!-- 1. APRESENTAÇÃO -->
+    <section id="sec-01" class="view">
+      <div class="callout-box" id="enSummaryBanner" style="display:none;border-left-color:#2563eb">
+        <strong>English Mode (EN) Active:</strong> Navigation, KPI cards, SVG chart labels, search, filters, and controls are switched to English, preserving the exact verified audit metrics (<code>48</code> raw findings → <code>35</code> actionable improvements = <code>20</code> Store A + <code>15</code> Store B; <code>28</code> Base + <code>7</code> Conditional; <code>~25h</code> author retrospective estimate). Full English documentation is available in <code>README.en.md</code>, <code>docs/journey-journal.en.md</code>, and <code>docs/case-study.en.md</code>.
+      </div>
+      <div class="q-card glow">
+        <h1>1. Case Técnico Anonimizado — Auditoria de Dados, Telemetria &amp; UX em E-commerce</h1>
+        <p>Este painel demonstra a metodologia de Engenharia de Dados e Auditoria Digital aplicada por <strong>Gabriel Gomes da Silva</strong> em duas lojas virtuais brasileiras de moda (<strong>Loja A — Moda Casual</strong> e <strong>Loja B — Moda Festa</strong>), conduzida em <strong>Dezembro/2026</strong> em arquitetura SaaS de e-commerce (tema legado padrão).</p>
+        <p>A inspeção foi executada exclusivamente em modo público somente-leitura (sem acesso administrativo, sem alterações em produção e sem geração de pedidos reais), avaliando telemetria HTTP (<code>networkRequests</code>), qualidade de metadados estruturados (<code>JSON-LD</code>), SEO técnico, responsividade mobile e jornada ponta a ponta até o pré-checkout Pix.</p>
+      </div>
+      <div class="callout-box">
+        <strong>Política de Privacidade &amp; Anti-Reidentificação (LGPD by Design):</strong> Nomes comerciais, domínios reais, plataforma/tema específicos, SKUs nominais, capturas fotográficas originais, contratos e valores comerciais privados foram integralmente sanitizados ou substituídos por diagramas vetoriais SVG, mantendo <strong>100% de fidelidade nas métricas quantitativas</strong> para avaliação de recrutadores e líderes técnicos.
+      </div>
+      <div class="q-card">
+        <h2>Explorar o Case Técnico</h2>
+        <p>
+          <a class="btn-act btn-primary" href="#sec-02">2. Funil 48 → 35 &amp; Pontos Fortes</a>
+          <a class="btn-act" href="#sec-03">3. Indicadores Dinâmicos</a>
+          <a class="btn-act" href="#sec-05">5. Anomalia 1080 KGM vs 0.62 KGM</a>
+          <a class="btn-act" href="#sec-07">7. Diagramas Técnicos (7)</a>
+          <a class="btn-act" href="#sec-08">8. Matriz de 35 Melhorias</a>
+          <a class="btn-act" href="#sec-12">12. 8 Frentes de Engenharia</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. RESUMO GERAL -->
+    <section id="sec-02" class="view">
+      <div class="q-card glow">
+        <h1>2. Resumo do Diagnóstico — Funil de Solucionabilidade (48 Achados → 35 Ações)</h1>
+        <p>A coleta inicial levantou <strong>48 achados técnicos brutos</strong> nas 8 frentes de auditoria. Aplicando o filtro de solucionabilidade em 3 faixas (<strong>Faixa 1:</strong> painel administrativo/CSS; <strong>Faixa 2:</strong> código do tema; <strong>Faixa 3:</strong> núcleo fechado/terceiros fora de alçada), consolidaram-se <strong>35 melhorias acionáveis</strong> — <strong>20</strong> na Loja A (57,1%) e <strong>15</strong> na Loja B (42,9%).</p>
+        <p>Distribuição por criticidade: <strong>2 Críticas (5,7%)</strong>, <strong>7 Altas (20,0%)</strong>, <strong>19 Médias (54,3%)</strong> e <strong>7 Baixas (20,0%)</strong>. Do total, <strong>28 (80,0%)</strong> integram o Escopo Base realizável via painel/CSS e <strong>7 (20,0%)</strong> ficam condicionadas à edição estrutural do tema pelo plano vigente.</p>
+      </div>
+      <div class="grid-2">
+        <div class="q-card">
+          <h3>Baseline Positivo — Loja A (Moda Casual)</h3>
+          <ul>
+            <li>Barra de benefícios objetiva na vitrine (desconto à vista no Pix e parcelamento).</li>
+            <li>Fotografias nítidas acompanhadas de tabela de medidas na página do produto.</li>
+            <li>Quatro opções claras de entrega regional (SEDEX, PAC, retirada gratuita e motoboy).</li>
+            <li>Checkout fluido com reaproveitamento de dados para clientes cadastradas.</li>
+          </ul>
+        </div>
+        <div class="q-card">
+          <h3>Baseline Positivo — Loja B (Moda Festa)</h3>
+          <ul>
+            <li>Banner principal com proposta visual forte e leitura imediata da oferta.</li>
+            <li>Consistência entre preço cheio e desconto Pix na vitrine e na página do produto.</li>
+            <li>Carrinho lateral prático (drawer) com recálculo instantâneo de frete e CEP automático.</li>
+            <li>Navegação estável, sem falhas aparentes no carregamento geral das páginas.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+    </section>
+
+    <!-- 3. INDICADORES CONSOLIDADOS -->
+    <section id="sec-03" class="view">
+      <div class="q-card glow">
+        <h1>3. Indicadores Consolidados (Calculados Dinamicamente)</h1>
+        <div class="filters" style="margin-bottom:0">
+          <label for="kpi-store-filter" style="font-size:13px;font-weight:700">Filtrar indicadores por loja:</label>
+          <select id="kpi-store-filter" onchange="updateIndicators()">
+            <option value="ALL">Ambas as Lojas (Total Geral = 35)</option>
+            <option value="Loja A (Moda Casual)">Loja A — Moda Casual (20)</option>
+            <option value="Loja B (Moda Festa)">Loja B — Moda Festa (15)</option>
+          </select>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-tile"><div class="kl">Melhorias Acionáveis</div><div class="kv" id="kpi-total">0</div><div class="ks" id="kpi-lojas-sub">-</div></div>
+        <div class="kpi-tile ok"><div class="kl">Escopo Base (80%)</div><div class="kv" id="kpi-base">0</div><div class="ks">Painel / CSS Avançado</div></div>
+        <div class="kpi-tile warn"><div class="kl">Condicionadas (20%)</div><div class="kv" id="kpi-cond">0</div><div class="ks">Código de tema / Plano</div></div>
+        <div class="kpi-tile danger"><div class="kl">Críticas / Altas</div><div class="kv" id="kpi-crit-alta">0 / 0</div><div class="ks">Impacto P0 / P1</div></div>
+        <div class="kpi-tile cobalt"><div class="kl">Médias / Baixas</div><div class="kv" id="kpi-med-bai">0 / 0</div><div class="ks">UX, catálogo e acabamento</div></div>
+        <div class="kpi-tile"><div class="kl">Diagramas Técnicos</div><div class="kv" id="kpi-evids">0</div><div class="ks">SVGs vetoriais sanitizados</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="q-card">
+          <h2>Distribuição por Criticidade</h2>
+          <div class="chart-wrap" id="chart-prio"></div>
+          <p class="chart-note"><strong>Leitura técnica:</strong> Valores recalculados em runtime sobre o dataset estruturado de 35 registros, garantindo consistência 1:1 com a tabela da Seção 8.</p>
+        </div>
+        <div class="q-card">
+          <h2>Distribuição por Camada de Execução e Loja</h2>
+          <div class="chart-wrap" id="chart-camada"></div>
+          <p class="chart-note"><strong>Leitura técnica:</strong> 80% das ações (28 de 35) — incluindo 100% das prioridades Críticas e Altas — dependem apenas de painel e CSS, reduzindo risco de dependência de plano.</p>
+        </div>
+      </div>
+      <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+    </section>
+
+    <!-- 4. COMPARATIVO ENTRE AS LOJAS -->
+    <section id="sec-04" class="view">
+      <div class="q-card glow">
+        <h1>4. Matriz Comparativa Cross-Store (Loja A vs. Loja B)</h1>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dimensão Auditada</th><th>Loja A (<code>loja-a.exemplo.com.br</code>)</th><th>Loja B (<code>loja-b.exemplo.com.br</code>)</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Total de melhorias aplicáveis</strong></td><td><strong>20</strong> (16 Escopo Base + 4 Tema/Plano)</td><td><strong>15</strong> (12 Escopo Base + 3 Tema/Plano)</td></tr>
+              <tr><td><strong>Severidades (C / A / M / B)</strong></td><td>0 Crítica • 3 Altas • 11 Médias • 6 Baixas</td><td>2 Críticas • 4 Altas • 8 Médias • 1 Baixa</td></tr>
+              <tr><td><strong>Qualidade de dados (Peso/Frete)</strong></td><td>SEDEX, PAC, retirada grátis e motoboy ativos nos itens avaliados.</td><td>Anomalia em <code>1080 KGM</code> e <code>1500 KGM</code> (PAC/SEDEX suprimidos); normal no SKU Controle (0,62 kg).</td></tr>
+              <tr><td><strong>Arquitetura do carrinho</strong></td><td>Redireciona para rota dedicada <code>/comprar/</code> (oportunidade de drawer lateral).</td><td>Drawer lateral rápido ativo; requer ajuste de mensagem ao atingir limite unitário de estoque.</td></tr>
+              <tr><td><strong>Telemetria HTTP &amp; APIs</strong></td><td>GA4/Pixel não detectados na rede pública; feed Instagram retorna HTTP <code>401</code>.</td><td>GA4 não detectado; disparo de eventos Meta retorna HTTP <code>404</code>; feed Instagram retorna HTTP <code>401</code>.</td></tr>
+              <tr><td><strong>Canais e contraste institucional</strong></td><td>Dois contatos divergentes na página; overflow horizontal corta selo SSL; rodapé incompleto.</td><td>Dois contatos divergentes; cabeçalhos do rodapé brancos em fundo branco (contraste nulo); rodapé incompleto.</td></tr>
+              <tr><td><strong>Mobile UX (390×844)</strong></td><td>PDP limpa (referência positiva), mas capa mobile sobrepõe texto na imagem e botão flutuante sobre selo.</td><td>Aviso de cookies sobrepõe preço Pix e alvos de toque abaixo do ideal de <code>44 px</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+      </div>
+    </section>
+
+    <!-- 5. PROBLEMAS DE DATA QUALITY & UX -->
+    <section id="sec-05" class="view">
+      <div class="q-card glow">
+        <h1>5. Principais Achados de Data Quality, Telemetria &amp; UX</h1>
+        <p style="color:var(--muted)">Cada bloco sintetiza evidência técnica observável, impacto operacional no funil e encaminhamento arquitetural recomendado.</p>
+      </div>
+      <div id="op-list"></div>
+
+      <div class="callout-box warn">
+        <strong>Estudo de Caso — Notação de Peso &amp; Schema Quality (<code>JSON-LD</code>):</strong><br>
+        Nos metadados estruturados públicos da Loja B, o <em>SKU-B01 (Vestido Modelo A)</em> registra literalmente <code>1080 KGM</code> (<strong>1.080 kg</strong>) e o <em>SKU-B02 (Vestido Modelo B)</em> registra <code>1500 KGM</code> (<strong>1.500 kg</strong>), enquanto o produto de controle <em>SKU-B04</em> registra <code>0.62 KGM</code> (<strong>0,62 kg</strong> = 620 g). Como o teto logístico dos Correios (PAC/SEDEX) é 30 kg, esses valores bloqueiam o cálculo dos Correios. <strong>Hipótese de engenharia:</strong> entrada de dados em gramas em campo cujo contrato de schema exige quilogramas — evidenciando a necessidade de validação de intervalo (<code>0.05 &lt;= weight &lt;= 5.0</code> para vestuário) antes da persistência.
+      </div>
+
+      <div class="q-card" id="card-emails-detalhado">
+        <h3>Auditoria Transacional de E-mails (Fluxo de Ativação &amp; Confirmação)</h3>
+        <p>No teste E2E controlado de criação de conta na Loja A, os dois e-mails transacionais chegaram à Caixa de entrada sequencialmente, porém sem identidade visual, sem CTAs de retorno, sem assinatura oficial e disparados por remetente genérico da plataforma.</p>
+        <p><strong>5 Correções Estruturais Recomendadas:</strong></p>
+        <ul>
+          <li>Aplicar logomarca e tokens visuais oficiais nos templates transacionais (ativação, boas-vindas, pedido e envio).</li>
+          <li>Inserir botões de retorno à vitrine e acesso direto à conta.</li>
+          <li>Adicionar canais oficiais (WhatsApp e e-mail corporativo) e endereço institucional na assinatura.</li>
+          <li>Avaliar configuração de domínio remetente próprio com autenticação DNS (<code>SPF</code>/<code>DKIM</code>) na Fase 2.</li>
+          <li>Substituir o endereço de contato em provedor gratuito exibido no rodapé por domínio corporativo próprio.</li>
+        </ul>
+      </div>
+
+      <div class="q-card">
+        <h3>Limites Observáveis do Checkout Fechado (Pix)</h3>
+        <p>Na simulação controlada até a geração do Pix, confirmou-se que o checkout fechado da plataforma opera em domínio isolado por conformidade PCI-DSS, não permitindo injeção de botões para cancelar pedido ou adicionar itens após emissão da cobrança. A recomendação técnica evita soluções frágeis em DOM e prioriza mitigação operacional clara via WhatsApp oficial e e-mails de confirmação.</p>
+        <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+      </div>
+    </section>
+
+    <!-- 6. CLASSIFICAÇÃO POR CRITICIDADE -->
+    <section id="sec-06" class="view">
+      <div class="q-card glow">
+        <h1>6. Classificação por Criticidade &amp; Impacto no Funil</h1>
+        <p>Matriz de priorização das 35 ações em 4 níveis de severidade. Clique em qualquer nível para filtrar automaticamente a tabela executável da Seção 8.</p>
+      </div>
+      <div class="grid-2">
+        <div class="q-card" style="border-top:3px solid var(--danger)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>Crítica (<span id="crit-cnt-crit">2</span> ações • 5,7%)</h3><span class="badge b-danger">P0 Imediata</span></div>
+          <p>Suprime modalidades de frete dos Correios (1080/1500 KGM) ou anula legibilidade de seções críticas no desktop (contraste branco/branco).</p>
+          <button class="btn-act" onclick="goWithPriority('Crítica')">Filtrar Críticas na Tabela</button>
+        </div>
+        <div class="q-card" style="border-top:3px solid var(--warn)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>Alta (<span id="crit-cnt-alta">7</span> ações • 20,0%)</h3><span class="badge b-warn">P1 Alta</span></div>
+          <p>Compromete telemetria GA4/Meta (HTTP 404), gera atrito por contatos duplicados, mantém 38,9% (7/18) esgotados nos Destaques ou exibe erro HTTP 401 no feed.</p>
+          <button class="btn-act" onclick="goWithPriority('Alta')">Filtrar Altas na Tabela</button>
+        </div>
+        <div class="q-card" style="border-top:3px solid var(--cobalt)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>Média (<span id="crit-cnt-media">19</span> ações • 54,3%)</h3><span class="badge b-med">P2 Relevante</span></div>
+          <p>Atritos de UX mobile/desktop (cookies sobre Pix, lupa sobre placeholder, botões &lt; 44 px, contraste e conformidade de rodapé).</p>
+          <button class="btn-act" onclick="goWithPriority('Média')">Filtrar Médias na Tabela</button>
+        </div>
+        <div class="q-card" style="border-top:3px solid var(--primary)">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3>Baixa (<span id="crit-cnt-baixa">7</span> ações • 20,0%)</h3><span class="badge b-info">P3 Refinamento</span></div>
+          <p>Padronização de URLs <code>www</code>, alinhamento sticky do topo, ativação de drawer lateral e desambiguação nominal no catálogo.</p>
+          <button class="btn-act" onclick="goWithPriority('Baixa')">Filtrar Baixas na Tabela</button>
+        </div>
+      </div>
+      <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+    </section>
+
+    <!-- 7. DIAGRAMAS TÉCNICOS (7) -->
+    <section id="sec-07" class="view">
+      <div class="q-card glow">
+        <h1>7. Diagramas Técnicos das Evidências (7) &amp; Cadeia de Custódia</h1>
+        <p>Nesta edição pública sanitizada, as 7 capturas originais da cliente foram substituídas por <strong>diagramas vetoriais SVG sintéticos</strong> que reproduzem integralmente os dados, códigos HTTP, medidas em px e desvios de schema sem expor marcas, fotos ou PII. Clique para ampliar e navegar com <code>←</code>, <code>→</code> e <code>Esc</code>.</p>
+      </div>
+      <div class="gallery" id="ev-gallery"></div>
+      <div class="q-card" style="margin-top:16px">
+        <h2>Política de Integridade &amp; Rastreabilidade SHA-256 (Original Privado vs. Portfólio)</h2>
+        <p style="color:var(--muted)">No pacote privado da contratante, cada evidência possui duplo registro criptográfico (captura original vs. derivada otimizada com filtro Lanczos 720 px, JPEG Q72). Na versão de portfólio, os hashes originais são suprimidos por privacidade e substituídos por diagramas SVG auditáveis.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Captura Privada</th><th>Descrição Técnica</th><th>SHA-256 Original</th><th>Ativo Sanitizado</th><th>Tipo no Portfólio</th><th>Transformação</th><th>Relação de Custódia</th></tr>
+            </thead>
+            <tbody id="sha-trace-body"></tbody>
+          </table>
+        </div>
+        <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+      </div>
+    </section>
+
+    <!-- 8. RECOMENDAÇÕES DE CORREÇÃO (35) -->
+    <section id="sec-08" class="view">
+      <div class="q-card glow">
+        <h1>8. Matriz Executável de Recomendações (35 Ações Mapeadas)</h1>
+        <div class="filters">
+          <input type="text" id="f-q" placeholder="Pesquisar por sintoma, HTTP, SKU, frete ou solução..." oninput="renderTable()" aria-label="Pesquisar melhorias">
+          <select id="f-s" onchange="renderTable()" aria-label="Filtrar por loja">
+            <option value="ALL">Ambas as Lojas (35)</option>
+            <option value="Loja A (Moda Casual)">Loja A — Moda Casual (20)</option>
+            <option value="Loja B (Moda Festa)">Loja B — Moda Festa (15)</option>
+          </select>
+          <select id="f-p" onchange="renderTable()" aria-label="Filtrar por criticidade">
+            <option value="ALL">Todas as Criticidades</option>
+            <option value="Crítica">Crítica (2)</option>
+            <option value="Alta">Alta (7)</option>
+            <option value="Média">Média (19)</option>
+            <option value="Baixa">Baixa (7)</option>
+          </select>
+          <select id="f-c" onchange="renderTable()" aria-label="Filtrar por camada">
+            <option value="ALL">Todas as Camadas</option>
+            <option value="BASE">Escopo Base (28)</option>
+            <option value="COND">Condicionadas ao Tema (7)</option>
+          </select>
+          <button class="btn-act" id="btnClearFilters" onclick="clearFilters()">Limpar filtros</button>
+          <button class="btn-act btn-primary" id="btnExportCsv" onclick="exportFilteredCSV()">Exportar CSV</button>
+        </div>
+        <p id="f-cnt" style="font-size:12.5px;color:var(--muted);margin-bottom:8px"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Loja</th><th>Criticidade</th><th>Problema Identificado</th><th>Solução Recomendada</th><th>Benefício Esperado</th><th>Camada</th></tr></thead>
+            <tbody id="m-body"></tbody>
+          </table>
+        </div>
+        <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+      </div>
+    </section>
+
+    <!-- 9. DEPENDÊNCIAS, LIMITAÇÕES E SEGURANÇA -->
+    <section id="sec-09" class="view">
+      <div class="q-card glow">
+        <h1>9. Matriz de Viabilidade Técnica, Limitações &amp; Segurança da Informação</h1>
+        <div class="grid-2">
+          <div class="q-card">
+            <h3>Camadas de Viabilidade (Plataforma SaaS / Tema Legado Padrão)</h3>
+            <ul>
+              <li><strong>Escopo Base (28 ações • 80%):</strong> executável com usuário colaborador de menor privilégio + Edição Avançada de CSS (dispensa FTP ou CLI).</li>
+              <li><strong>Escopo Condicionado (7 ações • 20%):</strong> alterações estruturais no tema (busca vazia, <code>&lt;h1&gt;</code> semântico, aviso de estoque máximo e validação no cadastro) dependem da liberação de código-fonte/FTP pelo plano ou migração para tema modular via CLI.</li>
+              <li><strong>Núcleo fechado e terceiros:</strong> checkout fechado proprietário (Pix/CPF sob PCI-DSS), aplicativo de aviso de estoque, banner de cookies externo e DNS de domínio.</li>
+            </ul>
+          </div>
+          <div class="q-card">
+            <h3>Arquitetura de Privacidade &amp; LGPD by Design</h3>
+            <ul>
+              <li><strong>Sanitização de Portfólio:</strong> 0 credenciais, 0 tokens, 0 PII, 0 contratos reais e 0 valores comerciais privados neste repositório.</li>
+              <li><strong>Segregação em 4 Zonas:</strong> separação física entre ambiente original privado, entregável executivo da cliente, documentação técnica interna e portfólio público sanitizado.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout-box danger">
+          <strong>Política de Indexação vs. Controle de Acesso (Seção 9.1):</strong><br>
+          Este projeto diferencia estritamente <strong>Rastreamento</strong> (<code>robots.txt</code>), <strong>Indexação</strong> (<code>meta noindex</code>), <strong>Privacidade</strong> (sanitização na origem), <strong>Autenticação</strong> e <strong>Acesso público por URL</strong>: arquivos como <code>robots.txt</code> (<code>Disallow: /</code>) e tags <code>noindex</code> <strong>não garantem desindexação</strong> (bloquear rastreamento pode impedir a leitura do <code>noindex</code>) e <strong>não restringem visitantes com a URL</strong>. Por isso, este pacote público é integralmente sanitizado contra reidentificação e permanece bloqueado até autorização específica da contratante.
+        </div>
+        <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+      </div>
+    </section>
+
+    <!-- 10. PLANO DE AÇÃO SUGERIDO -->
+    <section id="sec-10" class="view">
+      <div class="q-card glow">
+        <h1>10. Estratégia de Entrega Incremental em 4 Ondas &amp; Reversão</h1>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Onda</th><th>Foco Operacional</th><th>Entregas Principais</th><th>Critério de Aceite</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Onda 0 — Preparação</strong></td><td>Segurança &amp; Baseline</td><td>Usuário colaborador nominal (menor privilégio), validação do plano, backup integral e staging CSS.</td><td>Checklist de backup e plano de rollback imediato.</td></tr>
+              <tr><td><strong>Onda 1 — Dados &amp; Frete</strong></td><td>Correções Críticas &amp; Catálogo</td><td>Correção dos pesos após pesagem física, contato único, curadoria Destaques, variações e rodapé legal.</td><td>Simulação ao vivo exibindo PAC/SEDEX e links padronizados.</td></tr>
+              <tr><td><strong>Onda 2 — Telemetria</strong></td><td>Observabilidade Confiável</td><td>Configuração nativa GA4 + Meta Pixel/CAPI (resolução do HTTP 404 na Loja B) sem disparo duplicado.</td><td>Eventos 1:1 confirmados em ambiente de teste.</td></tr>
+              <tr><td><strong>Onda 3 — UX &amp; QA</strong></td><td>Desktop, Mobile &amp; Aceite</td><td>CSS avançado (contraste rodapé, cookies/toque 44 px, lupa, SSL, botões) + ajustes condicionais de tema.</td><td>Relatório Antes/Depois com evidências e aceite formal.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="q-card">
+          <h3>Rigor Metodológico sobre Resultados</h3>
+          <p><strong>Benefício esperado (pré-execução):</strong> restabelecimento de cotações dos Correios, desobstrução da leitura mobile e telemetria íntegra — sem projeções artificiais de faturamento garantido.</p>
+          <p><strong>Resultado medido (pós-execução):</strong> validação factual Antes/Depois em testes de frete, inspeção visual multi-viewport e logs de disparo de eventos.</p>
+        </div>
+        <div class="q-card">
+          <h3>Governança Pós-Entrega</h3>
+          <ul>
+            <li>Revogação imediata do acesso colaborador temporário após a conclusão da onda contratada;</li>
+            <li>Preservação de backups versionados para rollback determinístico;</li>
+            <li>Separação contratual estrita entre manutenção corretiva de escopo entregue e evoluções adicionais.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+    </section>
+
+    <!-- 11. GOVERNANÇA FASE 2 (MODELO SANITIZADO) -->
+    <section id="sec-11" class="view">
+      <div class="q-card glow not-termo-print">
+        <h1>11. Modelo de Governança de Acesso &amp; Autorização por Checkpoints (Fase 2)</h1>
+        <p>O fluxo foi desenhado para proteger tanto a contratante quanto o profissional: nenhuma alteração é executada com base apenas na auditoria externa (Fase 1). A passagem para o ambiente interno exige autorização documentada com escolha explícita entre <strong>Opção 2-A</strong> (somente leitura interna) e <strong>Opção 2-B</strong> (leitura + execução das correções aprovadas com backup prévio).</p>
+        <div class="callout-box" style="margin-bottom:0">
+          <strong>Modelo de Onboarding com Menor Privilégio (5 Passos sem Senha Principal):</strong><br>
+          1. Acesso da proprietária à gestão de usuários → 2. Convite nominal para o profissional → 3. Habilitação restrita a <em>Layout/CSS, Produtos, Configurações e Marketing</em> → 4. Bloqueio explícito de <em>Clientes, Pedidos e Financeiro</em> (LGPD) → 5. Assinatura eletrônica com trilha de integridade e carimbo de tempo (MP nº 2.200-2/2001).
+        </div>
+      </div>
+
+      <div class="q-card not-termo-print">
+        <h2>Exportar Template Sanitizado</h2>
+        <p style="color:var(--muted)">Os arquivos reais assinados/editáveis do cliente não são hospedados neste portfólio público. Abaixo é possível baixar ou imprimir o <strong>template estrutural genérico</strong> utilizado na governança:</p>
+        <p>
+          <button class="btn-act btn-primary" onclick="downloadSanitizedTemplate()">Baixar Template Sanitizado (.txt)</button>
+          <button class="btn-act" onclick="printTermoOnly()">Imprimir Somente o Template</button>
+        </p>
+      </div>
+
+      <div class="termo-sheet">
+        <div class="termo-banner">MODELO SANITIZADO DE GOVERNANÇA PARA PORTFÓLIO — DADOS REAIS DO CLIENTE OMITIDOS</div>
+        <h2 style="text-align:center;margin-bottom:4px">TERMO DE AUTORIZAÇÃO DOCUMENTADA — FASE 2-A / 2-B (MODELO)</h2>
+        <p style="text-align:center;color:var(--muted);font-size:12.5px;margin-bottom:12px">Metodologia de Auditoria E-commerce | Engenharia de Dados &amp; Segurança LGPD</p>
+        <div class="table-wrap" style="margin-bottom:10px">
+          <table>
+            <thead><tr><th>Modalidade</th><th>Escopo Técnico</th><th>Salvaguarda Operacional</th></tr></thead>
+            <tbody>
+              <tr><td class="nowrap"><strong>[ ] OPÇÃO 2-A</strong></td><td>Diagnóstico Interno Aprofundado (Somente Leitura)</td><td>Mapeamento de código do tema, plano da plataforma e tags internas. Zero escrita em produção.</td></tr>
+              <tr><td class="nowrap"><strong>[ ] OPÇÃO 2-B</strong></td><td>Diagnóstico Interno (2-A) + Correções Aprovadas</td><td>Execução sequencial apenas após backup versionado, staging e aprovação de novas descobertas.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="sig-grid">
+          <div class="sig-box">
+            <strong>Contratante (Organização Cliente)</strong>
+            <div class="sig-space">[Assinatura Eletrônica Auditável — MP 2.200-2/2001]</div>
+            <p>Representante: [OMITIDO — PORTFÓLIO]<br>Perfil: Proprietária / Gestora</p>
+          </div>
+          <div class="sig-box">
+            <strong>Responsável Técnico</strong>
+            <div class="sig-space">[Assinatura Eletrônica Auditável]</div>
+            <p>Gabriel Gomes da Silva<br>Profissional de Engenharia de Dados</p>
+          </div>
+        </div>
+      </div>
+      <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+    </section>
+
+    <!-- 12. METODOLOGIA DE ENGENHARIA DE DADOS (8 FRENTES) -->
+    <section id="sec-12" class="view">
+      <div class="q-card glow">
+        <h1>12. Metodologia de Engenharia de Dados — Arquitetura Aplicada (Para Recrutadores)</h1>
+        <p>Este case combina inspeção automatizada via navegador instrumentado com rigor de qualidade de dados e governança LGPD, conduzido por Gabriel Gomes da Silva com uso de agente/LLM sob supervisão humana e validação independente.</p>
+        <h3>As 8 Frentes de Auditoria Executadas</h3>
+        <div class="table-wrap" style="margin-bottom:14px">
+          <table>
+            <thead><tr><th>Frente</th><th>Domínio Técnico</th><th>Mecanismo de Coleta &amp; Achados-Chave</th></tr></thead>
+            <tbody>
+              <tr><td><strong>1. Stack &amp; Infra</strong></td><td>Arquitetura &amp; Plataforma</td><td>Identificação do motor SaaS, tema legado padrão, endpoints nativos e limites do plano.</td></tr>
+              <tr><td><strong>2. Rede &amp; Telemetry</strong></td><td>MarTech Observability</td><td>Inspeção de <code>networkRequests()</code> confirmando HTTP <code>404</code> (Meta Loja B), HTTP <code>401</code> (feed social) e ausência de disparo GA4.</td></tr>
+              <tr><td><strong>3. Data Quality</strong></td><td>Schema &amp; Catálogo</td><td>Extração de <code>JSON-LD</code> e sitemaps detectando <code>1080 KGM</code> / <code>1500 KGM</code> vs. controle <code>0.62 KGM</code> e ruptura de <code>38,9%</code> (7/18).</td></tr>
+              <tr><td><strong>4. SEO Técnico</strong></td><td>Semântica &amp; URLs</td><td>Auditoria de <code>&lt;h1&gt;</code>, canonical HTTP/HTTPS (<code>www</code> misto), Open Graph e metas duplicadas.</td></tr>
+              <tr><td><strong>5. Assets &amp; Media</strong></td><td>Payload &amp; Imagens</td><td>Avaliação de carregamento e padronização posterior das evidências privadas via Lanczos <code>720 px</code> Q72.</td></tr>
+              <tr><td><strong>6. Jornada E2E</strong></td><td>Funil de Conversão</td><td>Teste ponta a ponta Desktop (Home → Busca → Filtros → PDP → Carrinho → Pré-Checkout Pix + e-mails).</td></tr>
+              <tr><td><strong>7. Mobile UX</strong></td><td>Responsividade <code>390×844</code></td><td>Detecção de colisão de cookies sobre Pix, botões &lt; 44 px e overflow horizontal em desktop.</td></tr>
+              <tr><td><strong>8. Legal &amp; LGPD</strong></td><td>Superfície Regulatória</td><td>Verificação de Razão Social, CNPJ, Termos de Uso, consentimento de cookies e minimização de acesso.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Documentação Completa &amp; Bilíngue do Repositório (PT-BR / EN)</h3>
+        <ul>
+          <li>Jornal da Jornada em 1ª Pessoa (Origem, Prompts, Bugs e Reflexão): <code>docs/journey-journal.md</code> &amp; <code>docs/journey-journal.en.md</code></li>
+          <li>Estudo de Caso completo (17 seções): <code>docs/case-study.md</code> &amp; <code>docs/case-study.en.md</code></li>
+          <li>Colaboração Humano-LLM e Matriz de Atribuição: <code>docs/human-llm-collaboration.md</code> &amp; <code>docs/human-llm-collaboration.en.md</code></li>
+          <li>Decisões Arquiteturais (`TDR-01` a `TDR-10`): <code>docs/technical-decisions.md</code> &amp; <code>docs/technical-decisions.en.md</code></li>
+          <li>Metodologia, Inventário, Validação &amp; Privacidade: <code>docs/methodology*.md</code>, <code>docs/technology-inventory*.md</code>, <code>docs/testing-and-validation*.md</code> e <code>docs/DATA_SANITIZATION_POLICY*.md</code></li>
+        </ul>
+        <div class="view-footer-nav"><span></span><a class="back-home-btn" href="#sec-01">← Voltar à Apresentação</a></div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Gabriel Gomes da Silva</strong> — Engenharia de Dados &amp; Auditoria Digital | Supervisão Humana + IA sob Governança de Software<br>
+      © 2026 Gabriel Gomes da Silva. Todos os direitos reservados. | Versão: PORTFÓLIO SANITIZADO v2.0 (Estrutura Seção 11) (Dezembro/2026)
+    </footer>
+  </main>
+</div>
+
+<div id="searchModal" onclick="if(event.target===this)closeSearch()" role="dialog" aria-modal="true" aria-label="Pesquisa rápida">
+  <div class="s-box">
+    <input type="text" id="s-input" placeholder="Buscar melhoria (1080 KGM, HTTP 404, frete, mobile), diagrama ou seção..." oninput="runSearch()">
+    <div class="s-res" id="s-res"></div>
+  </div>
+</div>
+
+<div id="lb" onclick="if(event.target===this)closeLightbox()" role="dialog" aria-modal="true" aria-label="Visualização ampliada de diagrama">
+  <img id="lbi" alt="Diagrama técnico ampliado">
+  <div id="lbCap"></div>
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbPrev" onclick="stepLightbox(-1)">← Anterior</button>
+    <button class="lb-btn" id="lbNext" onclick="stepLightbox(1)">Próxima →</button>
+    <button class="lb-btn" id="lbClose" onclick="closeLightbox()">✕ Fechar (Esc)</button>
+  </div>
+</div>
+
+<script>
+const DIAGNOSTICO_DATA = {"versao": "PORTFÓLIO SANITIZADO v2.0 (Estrutura Seção 11)", "data_auditoria": "Dezembro/2026", "data_homologacao": "Dezembro/2026", "oportunidades": [{"titulo": "Correção de peso cadastrado para restabelecer Correios (Loja B (Moda Festa))", "prio": "Crítica", "problema": "Dois vestidos estão cadastrados com valores brutos de 1080 KGM (1.080 kg — mil e oitenta quilogramas) no SKU-B01 (Vestido Modelo A) e 1500 KGM (1.500 kg — mil e quinhentos quilogramas) no SKU-B02 (Vestido Modelo B), acima do teto de 30 kg dos Correios. Provavelmente houve digitação em gramas em campo tratado em quilogramas.", "consequencia": "Clientes de outras cidades veem apenas frete fixo ou somente retirada na loja, perdendo opções econômicas ou expressas.", "solucao": "Confirmar os pesos reais em balança física (peça + embalagem) na Fase 2 — usando como controle o SKU-B04 (Vestido Controle) (0,62 kg / 0.62 KGM) — e corrigir o cadastro de todo o catálogo.", "beneficio": "Espera-se restabelecer a exibição normal de PAC e SEDEX com valores reais dos Correios."}, {"titulo": "Legibilidade do rodapé e navegação no celular (Loja B (Moda Festa) e Loja A (Moda Casual))", "prio": "Crítica / Média", "problema": "Na Loja B (Moda Festa), os títulos das colunas do rodapé estão brancos em fundo branco no computador; no celular, o aviso de cookies cobre preços e os botões ficam estreitos.", "consequencia": "Visitantes deixam de enxergar links institucionais no computador e encontram atrito ao tocar nos botões no celular.", "solucao": "Ajustar contraste, posicionamento do aviso e altura mínima de toque via folha de estilo do tema.", "beneficio": "Espera-se tornar a navegação mais clara e confortável tanto no desktop quanto em smartphones."}, {"titulo": "Unificação de contatos oficiais de WhatsApp e revisão do Instagram", "prio": "Alta", "problema": "Cada loja exibe um WhatsApp diferente entre o banner de topo e o botão flutuante; além disso, o bloco do Instagram não carrega imagens.", "consequencia": "Clientes podem hesitar sobre qual atendimento é oficial e notar falha visual na vitrine principal.", "solucao": "Definir um único WhatsApp por marca no painel e reconectar a conta Instagram (ou ocultar o bloco).", "beneficio": "Espera-se reforçar a confiança na marca e manter a vitrine sem blocos vazios."}, {"titulo": "Configuração de medição de acessos e eventos de compra", "prio": "Alta", "problema": "Na inspeção pública externa não foi detectado disparo ativo de Google Analytics 4 ou Meta Pixel, e na Loja B (Moda Festa) os eventos para a Meta retornam erro.", "consequencia": "Sem medição confirmada, campanhas pagas perdem referência para avaliar retorno e etapas do funil.", "solucao": "Inspecionar internamente na Fase 2 e configurar GA4, Meta Pixel e integração Meta oficial sem duplicidade.", "beneficio": "Espera-se viabilizar acompanhamento transparente das visitas, adições ao carrinho e compras."}, {"titulo": "Identidade visual dos e-mails automáticos e alinhamento comercial", "prio": "Alta / Média", "problema": "E-mails de cadastro chegam sem logomarca nem canal de contato e o endereço remetente pertence à plataforma; há também divergência textual de parcelamento na Loja A (Moda Casual).", "consequencia": "Reduz percepção de profissionalismo no pós-cadastro e gera dúvida sobre parcelas antes do checkout.", "solucao": "Personalizar os modelos de e-mail no painel, alinhar avisos de parcelas e completar Razão Social/Termos no rodapé.", "beneficio": "Espera-se elevar a clareza comercial e a confiabilidade percebida pela cliente."}, {"titulo": "Limites do checkout fechado e mitigação de pós-pedido Pix", "prio": "Transparência de Plataforma", "problema": "Após gerar um pagamento Pix, o checkout fechado da Plataforma SaaS de E-commerce não oferece botão próprio para cancelar ou adicionar itens no mesmo pedido.", "consequencia": "Clientes que esquecem um item não conseguem editar o pedido já fechado na tela de sucesso.", "solucao": "Como o checkout fechado da plataforma é fechado pela plataforma por segurança bancária, orientar claramente via WhatsApp oficial e e-mails de confirmação.", "beneficio": "Evita promessas técnicas inviáveis e oferece atendimento humano ágil à compradora."}], "melhorias": [{"ref": "M-01", "loja": "Loja A (Moda Casual)", "prio": "Alta", "titulo": "Dois números de WhatsApp diferentes na mesma página", "problema": "Banner promocional e botão flutuante apontam para contatos distintos.", "solucao": "Definir o WhatsApp oficial e padronizar todos os links.", "beneficio": "Transmite segurança e evita desencontro no atendimento.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-02", "loja": "Loja A (Moda Casual)", "prio": "Alta", "titulo": "Seção do Instagram na página inicial não exibe fotos", "problema": "Bloco institucional aparece vazio na vitrine principal.", "solucao": "Reconectar a conta Instagram no painel ou ocultar o bloco temporariamente.", "beneficio": "Elimina aparência de falha visual na página inicial.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-03", "loja": "Loja A (Moda Casual)", "prio": "Alta", "titulo": "Ausência de medição de visitas e conversões detectada externamente", "problema": "Sem rastreamento ativo configurado, campanhas perdem dados de retorno.", "solucao": "Configurar Google Analytics 4 e Meta Pixel via painel após inspeção interna.", "beneficio": "Permite acompanhar o funil de compras e otimizar anúncios.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-04", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Página de busca sem resultado sem sugestões de navegação", "problema": "Cliente encontra tela vazia quando digita um termo sem retorno.", "solucao": "Exibir atalhos de categorias e peças sugeridas (condicionado ao tema).", "beneficio": "Mantém a cliente navegando na loja em vez de sair.", "camada": "Condicionada ao tema/plano da loja"}, {"ref": "M-05", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Página mais larga que a tela e selo de segurança cortado no rodapé", "problema": "Surgimento de barra lateral horizontal e recorte do selo SSL no desktop.", "solucao": "Corrigir a largura do elemento excedente e espaçamento do rodapé.", "beneficio": "Alinha o layout e exibe o selo de Compra Segura por completo.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-06", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Ícone da lupa sobreposto ao texto no campo de busca", "problema": "Texto de ajuda da busca fica parcialmente coberto no computador.", "solucao": "Ajustar o espaçamento interno à direita no campo de pesquisa.", "beneficio": "Facilita a leitura e o uso da barra de busca.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-07", "loja": "Loja A (Moda Casual)", "prio": "Baixa", "titulo": "Menu 'Meu carrinho' desce para segunda linha ao rolar a tela", "problema": "Cabeçalho fixo quebra alinhamento durante a rolagem no computador.", "solucao": "Ajustar largura e alinhamento do cabeçalho fixo.", "beneficio": "Mantém o topo limpo e estável durante toda a navegação.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-08", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Seletor de quantidade apertado e botão Calcular colado na borda", "problema": "Dificulta selecionar quantidade e simular o CEP na página de produto.", "solucao": "Ajustar largura e espaçamento dos controles na página do produto.", "beneficio": "Melhora o conforto visual antes da compra.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-09", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Valor total ultrapassa a borda do quadro no carrinho", "problema": "Número final aparece desalinhado e colado ao rótulo no resumo.", "solucao": "Ajustar alinhamento e quebra do bloco de resumo financeiro.", "beneficio": "Garante clareza absoluta no valor final antes do pagamento.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-10", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Botão + sem aviso quando a cliente atinge a última peça disponível", "problema": "Sistema não explica por que não é possível somar mais unidades.", "solucao": "Exibir aviso claro de estoque máximo disponível (condicionado ao tema).", "beneficio": "Evita confusão ou sensação de travamento no carrinho.", "camada": "Condicionada ao tema/plano da loja"}, {"ref": "M-11", "loja": "Loja A (Moda Casual)", "prio": "Baixa", "titulo": "E-mail longo ultrapassa o cartão na área Minha Conta", "problema": "Endereço extenso invade a área do botão ao lado no computador.", "solucao": "Aplicar quebra automática de palavra no cartão de dados.", "beneficio": "Organiza melhor a visualização de perfil da cliente.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-12", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Mensagens conflitantes de parcelamento na vitrine", "problema": "Aviso informa parcelamento divergente entre barra superior e vitrine.", "solucao": "Alinhar os textos às condições reais do pagamento.", "beneficio": "Evita frustração ou dúvida na hora de concluir a compra.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-13", "loja": "Loja A (Moda Casual)", "prio": "Baixa", "titulo": "Banner promocional de categoria com título claro sobre fundo claro", "problema": "Baixo contraste reduz visibilidade da chamada e botão Comprar.", "solucao": "Trocar a arte por versão mais nítida ou aplicar camada sutil de leitura.", "beneficio": "Garante legibilidade da categoria na página inicial.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-14", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Sobreposições de texto e botão flutuante na capa do celular", "problema": "Texto cobre a modelo da foto principal e WhatsApp cobre selo.", "solucao": "Adequar imagem para formato celular e posicionar botão com respiro.", "beneficio": "Valoriza a coleção no celular e desobstrui os selos.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-15", "loja": "Loja A (Moda Casual)", "prio": "Baixa", "titulo": "Links internos misturando endereço com e sem 'www'", "problema": "Alguns menus e banners usam endereço diferente do domínio principal.", "solucao": "Padronizar todos os links internos para www.loja-a.exemplo.com.br.", "beneficio": "Evita redirecionamentos extras na navegação.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-16", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Página inicial sem título principal estruturado para buscadores", "problema": "Buscadores recebem descrição idêntica ao título da loja.", "solucao": "Definir título principal único e descrição própria da loja.", "beneficio": "Melhora a apresentação da marca nos resultados do Google.", "camada": "Condicionada ao tema/plano da loja"}, {"ref": "M-17", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Rodapé sem Razão Social junto ao CNPJ e sem Termos de Uso", "problema": "Faltam informações jurídicas completas no rodapé da loja.", "solucao": "Cadastrar Razão Social e publicar página de Termos de Uso.", "beneficio": "Reforça transparência e confiança para novas compradoras.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-18", "loja": "Loja A (Moda Casual)", "prio": "Baixa", "titulo": "Retirada na Loja e Motoboy exibidos dentro de 'Envio em domicílio'", "problema": "Opção gratuita de retirada na loja fica menos evidente no frete.", "solucao": "Revisar agrupamento de envios no painel conforme suporte nativo.", "beneficio": "Destaca melhor a facilidade de retirada gratuita local.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-19", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Formulário de cadastro inicia com botão travado sem explicar regras", "problema": "Cliente não visualiza os requisitos de senha ao tentar criar conta.", "solucao": "Exibir instruções de senha e link de privacidade (condicionado ao tema).", "beneficio": "Torna o cadastro mais rápido e intuitivo.", "camada": "Condicionada ao tema/plano da loja"}, {"ref": "M-20", "loja": "Loja A (Moda Casual)", "prio": "Baixa", "titulo": "Botão Comprar tira a cliente da vitrine ao adicionar item", "problema": "Enquanto na Loja B (Moda Festa) abre carrinho lateral, na Brand muda de página.", "solucao": "Ativar carrinho lateral rápido no editor do tema.", "beneficio": "Facilita adicionar múltiplas peças com mais fluidez.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-21", "loja": "Loja B (Moda Festa)", "prio": "Crítica", "titulo": "Frete dos Correios indisponível em peças com peso incorreto", "problema": "Vestidos cadastrados acima do teto dos Correios eliminam PAC e SEDEX do frete.", "solucao": "Ajustar o peso real (peça + embalagem) no cadastro e revisar todo o catálogo.", "beneficio": "Restabelece PAC e SEDEX para todo o Brasil com cálculo correto.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-22", "loja": "Loja B (Moda Festa)", "prio": "Crítica", "titulo": "Títulos das colunas do rodapé ilegíveis no computador", "problema": "Textos em branco sobre fundo branco ocultam contatos e categorias no rodapé.", "solucao": "Aplicar cor de alto contraste nos títulos do rodapé.", "beneficio": "Torna visíveis os canais de atendimento, categorias e dados legais.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-23", "loja": "Loja B (Moda Festa)", "prio": "Alta", "titulo": "Falha no envio de eventos para a Meta e ausência de GA4 detectado", "problema": "Requisições automáticas de evento retornam erro de comunicação.", "solucao": "Reconectar integração Meta e configurar GA4 nativo.", "beneficio": "Recupera a leitura dos eventos de carrinho e compra.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-24", "loja": "Loja B (Moda Festa)", "prio": "Alta", "titulo": "WhatsApp divergente entre banner de dúvidas e rodapé", "problema": "Cliente vê dois contatos distintos na página inicial.", "solucao": "Padronizar um único número oficial limpo em todos os pontos.", "beneficio": "Centraliza o atendimento em canal confiável.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-25", "loja": "Loja B (Moda Festa)", "prio": "Alta", "titulo": "Bloco do Instagram vazio na página inicial", "problema": "Seção de prova social não carrega as publicações.", "solucao": "Reconectar a conta oficial ou ocultar a seção até a reconexão.", "beneficio": "Mantém a vitrine principal íntegra e confiável.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-26", "loja": "Loja B (Moda Festa)", "prio": "Alta", "titulo": "Alto percentual de peças esgotadas na vitrine Destaques", "problema": "7 de 18 vestidos da primeira tela aparecem sem estoque.", "solucao": "Priorizar modelos com grade disponível nos Destaques.", "beneficio": "Direciona os cliques das clientes para produtos prontos para compra.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-27", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Foto incorreta exibida no filtro da cor Azul do SKU-B05 (Vestido Variação Cor)", "problema": "Cliente filtra por Azul e vê foto na cor bordô.", "solucao": "Vincular a foto azul correta à respectiva variação.", "beneficio": "Garante correspondência visual no filtro por cor.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-28", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Botão Esgotado pouco legível quando um tamanho acaba", "problema": "Texto claro sobre fundo cinza muito suave dificulta a leitura.", "solucao": "Aumentar o contraste visual do botão de indisponível.", "beneficio": "Comunica de forma imediata quando um tamanho acabou.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-29", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Busca sem resultado não oferece alternativas na Loja B (Moda Festa)", "problema": "Pesquisa vazia não apresenta sugestões de categorias ou vestidos.", "solucao": "Incluir vitrine sugerida e categorias (condicionado ao tema).", "beneficio": "Ajuda a cliente a encontrar outro modelo semelhante.", "camada": "Condicionada ao tema/plano da loja"}, {"ref": "M-30", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Barra cortada, cookies cobrindo preço e botões estreitos no celular", "problema": "Elementos sobrepõem valores Pix e dificultam o toque no smartphone.", "solucao": "Reorganizar barra mobile, aviso de cookies e altura mínima de toque.", "beneficio": "Proporciona compra confortável e sem obstruções no celular.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-31", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Pequenos erros de escrita em produtos, filtros e rodapé", "problema": "Nomes digitados incorretamente e endereço sem CEP completo.", "solucao": "Corrigir textos preservando redirecionamento seguro das páginas.", "beneficio": "Eleva o padrão profissional e a confiança do catálogo.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-32", "loja": "Loja B (Moda Festa)", "prio": "Baixa", "titulo": "Nomes muito parecidos no catálogo (SKU-B03 (Vestido Modelo B-Alt) e SKU-B02 (Vestido Modelo B))", "problema": "Risco de confusão entre modelos diferentes pela grafia.", "solucao": "Confirmar com a loja e padronizar ou diferenciar claramente os nomes.", "beneficio": "Evita erros de seleção e dúvidas de atendimento.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-33", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Páginas principais sem título estrutural H1 e com descrição curta", "problema": "Reduz clareza da apresentação da loja nas pesquisas orgânicas.", "solucao": "Inserir descrições próprias e H1 semântico (condicionado ao tema).", "beneficio": "Favorece a indexação correta das categorias de vestidos.", "camada": "Condicionada ao tema/plano da loja"}, {"ref": "M-34", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Rodapé sem Razão Social e sem link de Termos de Uso", "problema": "Documentação legal incompleta no rodapé da Loja B (Moda Festa).", "solucao": "Inserir Razão Social e publicar página oficial de Termos.", "beneficio": "Reforça segurança jurídica e confiança institucional.", "camada": "Inclusa no escopo base (Painel/Visual)"}, {"ref": "M-35", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Carrinho exibe 'fora de estoque' ao tentar somar peça única já selecionada", "problema": "Cliente pode achar que o produto que já colocou no carrinho acabou.", "solucao": "Ajustar mensagem informando limite máximo disponível (condicionado ao tema).", "beneficio": "Evita abandono por interpretação equivocada de estoque.", "camada": "Condicionada ao tema/plano da loja"}], "evidencias": [{"id": "E01", "num": "Evidência 1", "loja": "Loja B (Moda Festa)", "prio": "Crítica", "titulo": "Frete dos Correios indisponível em peças com peso cadastrado acima do limite", "steps": "1. Acessar loja-b.exemplo.com.br/produtos/sku-b01-modelo-a/ • 2. Selecionar variação disponível • 3. Simular CEP 01310-100 e verificar que apenas tarifa fixa regional aparece (peso cadastrado 1080 KGM = 1.080 kg), enquanto no SKU-B04 Controle (0,62 kg) PAC e SEDEX calculam normalmente.", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwMSkiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTAxIOKAlCBBbm9tYWxpYSBkZSBEYXRhIFF1YWxpdHkgbm8gUGVzbyAoSlNPTi1MRCDihpIgRnJldGUpPC90ZXh0PgogIDx0ZXh0IHg9IjI0IiB5PSI1NCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzk5YzJiZCI+TG9qYSBCIChNb2RhIEZlc3RhKSDigKIgRnJlbnRlcyAzIGUgNiDigKIgU2ltdWxhw6fDo28gQ0VQIDAxMzEwLTEwMDwvdGV4dD4KICA8cmVjdCB4PSI1NDgiIHk9IjE4IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiNkYzI2MjYiLz4KICA8dGV4dCB4PSI2MjMiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkNSw41USUNBIOKAoiBQMDwvdGV4dD4KICAKICA8cmVjdCB4PSIyNCIgeT0iOTIiIHdpZHRoPSIzMjAiIGhlaWdodD0iMTIyIiByeD0iMTAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHRleHQgeD0iNDAiIHk9IjExOCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzk5MWIxYiI+U0tVLUIwMSAmYW1wOyBTS1UtQjAyIChBbsO0bWFsb3MpPC90ZXh0PgogIDx0ZXh0IHg9IjQwIiB5PSIxNDIiIGZvbnQtZmFtaWx5PSJDb25zb2xhcywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj5TS1UtQjAxIHdlaWdodDogMTA4MCBLR00gKDEuMDgwIGtnKTwvdGV4dD4KICA8dGV4dCB4PSI0MCIgeT0iMTYyIiBmb250LWZhbWlseT0iQ29uc29sYXMsIG1vbm9zcGFjZSIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+U0tVLUIwMiB3ZWlnaHQ6IDE1MDAgS0dNICgxLjUwMCBrZyk8L3RleHQ+CiAgPHJlY3QgeD0iNDAiIHk9IjE3NiIgd2lkdGg9IjI4NiIgaGVpZ2h0PSIyNiIgcng9IjYiIGZpbGw9IiNmZWUyZTIiLz4KICA8dGV4dCB4PSIxODMiIHk9IjE5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOTkxYjFiIj5FeGNlZGUgdGV0byAzMCBrZyBDb3JyZWlvcyDihpIgUEFDL1NFREVYIHNvbWVtPC90ZXh0PgoKICA8cmVjdCB4PSIzNzYiIHk9IjkyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjEyMiIgcng9IjEwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMxNmEzNGEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjM5MiIgeT0iMTE4IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTY2NTM0Ij5TS1UtQjA0IChDb250cm9sZSBWYWxpZGFkbyk8L3RleHQ+CiAgPHRleHQgeD0iMzkyIiB5PSIxNDIiIGZvbnQtZmFtaWx5PSJDb25zb2xhcywgbW9ub3NwYWNlIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj5TS1UtQjA0IHdlaWdodDogMC42MiBLR00gKDAsNjIga2cpPC90ZXh0PgogIDx0ZXh0IHg9IjM5MiIgeT0iMTYyIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNGI2MzVlIj5VbmlkYWRlIHRyYXRhZGEgY29ycmV0YW1lbnRlIGVtIGtnPC90ZXh0PgogIDxyZWN0IHg9IjM5MiIgeT0iMTc2IiB3aWR0aD0iMjg2IiBoZWlnaHQ9IjI2IiByeD0iNiIgZmlsbD0iI2RjZmNlNyIvPgogIDx0ZXh0IHg9IjUzNSIgeT0iMTkzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxNjY1MzQiPlBBQyBlIFNFREVYIGNhbGN1bGFkb3Mgbm9ybWFsbWVudGU8L3RleHQ+CgogIDxyZWN0IHg9IjI0IiB5PSIyMzIiIHdpZHRoPSI2NzIiIGhlaWdodD0iMTI2IiByeD0iMTAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2NmZTBkYyIvPgogIDx0ZXh0IHg9IjQwIiB5PSIyNTgiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjIzMjAiPkRpYWduw7NzdGljbyBkZSBFbmdlbmhhcmlhIGRlIERhZG9zICZhbXA7IFJlZ3JhIGRlIFZhbGlkYcOnw6NvPC90ZXh0PgogIDx0ZXh0IHg9IjQwIiB5PSIyODIiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPuKAoiBDYXVzYSBwcm92w6F2ZWw6IGRpZ2l0YcOnw6NvIGVtIGdyYW1hcyAofjEuMDgwIGcgLyB+MS41MDAgZykgbnVtIGNhbXBvIGN1am8gc2NoZW1hIHVzYSBLR00gKGtnKS48L3RleHQ+CiAgPHRleHQgeD0iNDAiIHk9IjMwNCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+4oCiIFJlZ3JhIGF1dG9tYXRpemFkYSByZWNvbWVuZGFkYTogYWxlcnRhL2Jsb3F1ZWlvIGRlIHNhbmlkYWRlIGNhZGFzdHJhbCBwYXJhIFNLVSBkZSB2ZXN0dcOhcmlvIGNvbSB3ZWlnaHQgJmd0OyA1IEtHTS48L3RleHQ+CiAgPHRleHQgeD0iNDAiIHk9IjMyNiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmNzY2ZSIgZm9udC13ZWlnaHQ9IjYwMCI+4oCiIEHDp8OjbyBGYXNlIDI6IGNvbmZpcm1hciBwZXNvIHJlYWwgZW0gYmFsYW7Dp2EgZsOtc2ljYSAocGXDp2EgKyBlbWJhbGFnZW0pIGFudGVzIGRlIHNhbHZhciBubyBwYWluZWwgYWRtaW5pc3RyYXRpdm8uPC90ZXh0PgogICAgICAgICAgICAKICA8cmVjdCB4PSIyMCIgeT0iMzc2IiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjI4IiByeD0iNiIgZmlsbD0iI2UyZWNlOSIvPgogIDx0ZXh0IHg9IjM2MCIgeT0iMzk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGYyMzIwIj5EaWFncmFtYSB0w6ljbmljbyBzaW50w6l0aWNvIHNhbml0aXphZG8gKFBvcnRmw7NsaW8pIOKAlCBFdmlkw6puY2lhIG9yaWdpbmFsIHNvYiBzaWdpbG8gcHJpdmFkbyAoTEdQRCk8L3RleHQ+Cjwvc3ZnPg==", "orig_nome": "E01_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E01_schema_weight_anomaly.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}, {"id": "E03", "num": "Evidência 2", "loja": "Loja A (Moda Casual)", "prio": "Alta", "titulo": "E-mails de cadastro sem logomarca da marca e enviados por remetente da plataforma", "steps": "1. Executar cadastro controlado em loja-a.exemplo.com.br/account/register/ • 2. Inspecionar os dois e-mails transacionais recebidos (ativação e confirmação).", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwMykiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTAzIOKAlCBFLW1haWxzIFRyYW5zYWNpb25haXMgKEF0aXZhw6fDo28gJmFtcDsgQ29uZmlybWHDp8Ojbyk8L3RleHQ+CiAgPHRleHQgeD0iMjQiIHk9IjU0IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTljMmJkIj5Mb2phIEEgKE1vZGEgQ2FzdWFsKSDigKIgVGVzdGUgRTJFIGRlIENhZGFzdHJvIEFzc2lzdGlkbzwvdGV4dD4KICA8cmVjdCB4PSI1NDgiIHk9IjE4IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiNkOTc3MDYiLz4KICA8dGV4dCB4PSI2MjMiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPkFMVEEg4oCiIFAxPC90ZXh0PgogIAogIDxyZWN0IHg9IjI0IiB5PSI5MiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyNjYiIHJ4PSIxMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDx0ZXh0IHg9IjQwIiB5PSIxMTgiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM5MjQwMGUiPkVzdGFkbyBPYnNlcnZhZG8gKENhaXhhIGRlIEVudHJhZGEpPC90ZXh0PgogIDxyZWN0IHg9IjQwIiB5PSIxMzIiIHdpZHRoPSIyODYiIGhlaWdodD0iNDQiIHJ4PSI2IiBmaWxsPSIjZmVmM2M3Ii8+CiAgPHRleHQgeD0iNTAiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkNvbnNvbGFzLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM5MjQwMGUiPkZyb206IHJlbWV0ZW50ZUBwbGF0YWZvcm1hLXBhZHJhbzwvdGV4dD4KICA8dGV4dCB4PSI1MCIgeT0iMTY2IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjOTI0MDBlIj5FbnRyZWdhOiBPSyAoMiBlLW1haWxzIHNlcXVlbmNpYWlzKTwvdGV4dD4KICA8dGV4dCB4PSI0MCIgeT0iMTk4IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj7inJUgQXVzw6puY2lhIGRlIGxvZ29tYXJjYSBkYSBsb2phPC90ZXh0PgogIDx0ZXh0IHg9IjQwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPuKclSBTZW0gYm90w6NvICJJciBwYXJhIGEgbG9qYSIgLyBNaW5oYSBDb250YTwvdGV4dD4KICA8dGV4dCB4PSI0MCIgeT0iMjQyIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj7inJUgU2VtIGNhbmFsIG9maWNpYWwgbmEgYXNzaW5hdHVyYTwvdGV4dD4KICA8dGV4dCB4PSI0MCIgeT0iMjY0IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj7inJUgRG9tw61uaW8gcmVtZXRlbnRlIGdlbsOpcmljbyBkYSBwbGF0YWZvcm1hPC90ZXh0PgogIDx0ZXh0IHg9IjQwIiB5PSIyODYiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPuKclSBSb2RhcMOpIGV4aWJlIGUtbWFpbCBlbSBwcm92ZWRvciBncmF0dWl0bzwvdGV4dD4KCiAgPHJlY3QgeD0iMzc2IiB5PSI5MiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyNjYiIHJ4PSIxMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMGQ5NDg4IiBzdHJva2Utd2lkdGg9IjEuOCIvPgogIDx0ZXh0IHg9IjM5MiIgeT0iMTE4IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGY3NjZlIj41IE1lbGhvcmlhcyBBcnF1aXRldHVyYWlzIFJlY29tZW5kYWRhczwvdGV4dD4KICA8dGV4dCB4PSIzOTIiIHk9IjE0OCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+MS4gSWRlbnRpZGFkZSB2aXN1YWwgKGxvZ28gKyBwYWxldGEpIG5vcyB0ZW1wbGF0ZXM8L3RleHQ+CiAgPHRleHQgeD0iMzkyIiB5PSIxNzYiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPjIuIENUQSBkaXJldG8gcGFyYSB2aXRyaW5lIGUgIk1pbmhhIGNvbnRhIjwvdGV4dD4KICA8dGV4dCB4PSIzOTIiIHk9IjIwNCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+My4gQXNzaW5hdHVyYSBjb20gY2FuYWwgb2ZpY2lhbCBlIGVuZGVyZcOnbzwvdGV4dD4KICA8dGV4dCB4PSIzOTIiIHk9IjIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+NC4gUmVtZXRlbnRlIHByw7NwcmlvIGMvIFNQRiAmYW1wOyBES0lNIChGYXNlIDIpPC90ZXh0PgogIDx0ZXh0IHg9IjM5MiIgeT0iMjYwIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj41LiBFLW1haWwgY29ycG9yYXRpdm8gbm8gcm9kYXDDqSBkYSBsb2phPC90ZXh0PgogIDxyZWN0IHg9IjM5MiIgeT0iMjkwIiB3aWR0aD0iMjg2IiBoZWlnaHQ9IjQ0IiByeD0iNiIgZmlsbD0iI2NjZmJmMSIvPgogIDx0ZXh0IHg9IjUzNSIgeT0iMzEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxMTVlNTkiPkdhbmhhIGNvbmZpYW7Dp2EgcMOzcy1jYWRhc3RybyAmYW1wOyBlbnRyZWdhYmlsaWRhZGU8L3RleHQ+CiAgPHRleHQgeD0iNTM1IiB5PSIzMjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMxMTVlNTkiPk1pdGlnYSBkw7p2aWRhcyBlbSBwZWRpZG9zIFBpeCBlbSBhbmRhbWVudG88L3RleHQ+CiAgICAgICAgICAgIAogIDxyZWN0IHg9IjIwIiB5PSIzNzYiIHdpZHRoPSI2ODAiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjZTJlY2U5Ii8+CiAgPHRleHQgeD0iMzYwIiB5PSIzOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwZjIzMjAiPkRpYWdyYW1hIHTDqWNuaWNvIHNpbnTDqXRpY28gc2FuaXRpemFkbyAoUG9ydGbDs2xpbykg4oCUIEV2aWTDqm5jaWEgb3JpZ2luYWwgc29iIHNpZ2lsbyBwcml2YWRvIChMR1BEKTwvdGV4dD4KPC9zdmc+", "orig_nome": "E03_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E03_transactional_email_audit.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}, {"id": "E04", "num": "Evidência 3", "loja": "Loja B (Moda Festa)", "prio": "Média", "titulo": "Celular: aviso de cookies sobrepõe informações de compra e botões abaixo do ideal", "steps": "1. Abra um produto em loja-b.exemplo.com.br pelo celular antes de fechar o aviso • 2. Role até a área do frete e observe a faixa escura inferior.", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDQiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwNCkiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTA0IOKAlCBDb2xpc8OjbyBWaXN1YWwgTW9iaWxlICZhbXA7IEFsdm9zIGRlIFRvcXVlICgzOTDDlzg0NCk8L3RleHQ+CiAgPHRleHQgeD0iMjQiIHk9IjU0IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTljMmJkIj5Mb2phIEIgKE1vZGEgRmVzdGEpIOKAoiBGcmVudGUgNyAoUmVzcG9uc2l2aWRhZGUgU21hcnRwaG9uZSk8L3RleHQ+CiAgPHJlY3QgeD0iNTQ4IiB5PSIxOCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSIyOCIgcng9IjE0IiBmaWxsPSIjMjU2M2ViIi8+CiAgPHRleHQgeD0iNjIzIiB5PSIzNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5Nw4lESUEg4oCiIFAyPC90ZXh0PgogIAogIDxyZWN0IHg9IjQ0IiB5PSI5MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIyNzIiIHJ4PSIxOCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMGYyMzIwIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8cmVjdCB4PSI2MCIgeT0iMTA2IiB3aWR0aD0iMTc4IiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzBmMjMyMCIvPgogIDx0ZXh0IHg9IjE0OSIgeT0iMTI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjZmZmZmZmIj5WaWV3cG9ydCAzOTDDlzg0NDwvdGV4dD4KICA8cmVjdCB4PSI2MCIgeT0iMTQ4IiB3aWR0aD0iMTc4IiBoZWlnaHQ9IjYyIiByeD0iNiIgZmlsbD0iI2UyZWNlOSIvPgogIDx0ZXh0IHg9IjE0OSIgeT0iMTc2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjIzMjAiPsOBcmVhIFByb2R1dG8gKyBQcmXDp28gUGl4PC90ZXh0PgogIDxyZWN0IHg9IjYwIiB5PSIyMjAiIHdpZHRoPSIxNzgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjZmVmM2M3IiBzdHJva2U9IiNkOTc3MDYiLz4KICA8dGV4dCB4PSIxNDkiIHk9IjIzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMC41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOTI0MDBlIj5Cb3TDo28gJmx0OyA0NHB4IChhbMOpbSBkZSBiYXJyYSBjb3J0YWRhKTwvdGV4dD4KICA8cmVjdCB4PSI1MiIgeT0iMjg2IiB3aWR0aD0iMTk0IiBoZWlnaHQ9IjYyIiByeD0iOCIgZmlsbD0icmdiYSgxNSwzNSwzMiwwLjkyKSIvPgogIDx0ZXh0IHg9IjE0OSIgeT0iMzEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmVmMDhhIj5BVklTTyBERSBDT09LSUVTIEZJWE88L3RleHQ+CiAgPHRleHQgeD0iMTQ5IiB5PSIzMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iI2ZmZmZmZiI+U29icmVww7VlIHByZcOnbyBQaXggZSBDVEE8L3RleHQ+CgogIDxyZWN0IHg9IjI5MCIgeT0iOTIiIHdpZHRoPSI0MDYiIGhlaWdodD0iMjY4IiByeD0iMTAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2NmZTBkYyIvPgogIDx0ZXh0IHg9IjMwOCIgeT0iMTIwIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjIzMjAiPkNyaXTDqXJpb3MgQXVkaXRhZG9zIGRlIEVyZ29ub21pYSBNb2JpbGU8L3RleHQ+CiAgPHRleHQgeD0iMzA4IiB5PSIxNTAiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPjEuIFNvYnJlcG9zacOnw6NvIHotaW5kZXg6IGZhaXhhIGRlIGNvb2tpZXMgYmxvcXVlaWEgbGVpdHVyYSBkbyBwcmXDp28gUGl4LjwvdGV4dD4KICA8dGV4dCB4PSIzMDgiIHk9IjE3NiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+Mi4gV0NBRyAyLjUuNSAvIE1vYmlsZSBVWDogYWx2b3MgaW50ZXJhdGl2b3MgYWJhaXhvIGRlIDQ0w5c0NCBweC48L3RleHQ+CiAgPHRleHQgeD0iMzA4IiB5PSIyMDIiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPjMuIENvcnJlw6fDo28gdmlhIENTUyBBdmFuw6dhZG8gKEVzY29wbyBCYXNlIOKAlCBGYWl4YSBQYWluZWwpOjwvdGV4dD4KICA8dGV4dCB4PSIzMjIiIHk9IjIyNiIgZm9udC1mYW1pbHk9IkNvbnNvbGFzLCBtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzBmNzY2ZSI+bWluLWhlaWdodDogNDRweDsgcGFkZGluZy1ib3R0b206IHJlc3Bpcm8gc2VndXJvOzwvdGV4dD4KICA8dGV4dCB4PSIzMDgiIHk9IjI1NiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzRiNjM1ZSI+4oCiIFByZXNlcnZhIGludGVncmlkYWRlIGRlIGNvbXByYSBlbSB0ZWxhcyBlc3RyZWl0YXMgc2VtIGFsdGVyYXIgY2hlY2tvdXQuPC90ZXh0PgogIDxyZWN0IHg9IjMwOCIgeT0iMjg0IiB3aWR0aD0iMzcwIiBoZWlnaHQ9IjU0IiByeD0iOCIgZmlsbD0iI2RiZWFmZSIvPgogIDx0ZXh0IHg9IjQ5MyIgeT0iMzA4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMWU0MGFmIj5Dcml0w6lyaW8gZGUgQWNlaXRlIFDDs3MtQ29ycmXDp8OjbzwvdGV4dD4KICA8dGV4dCB4PSI0OTMiIHk9IjMyNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzFlNDBhZiI+WmVybyBvYnN0cnXDp8OjbyBkZSBwcmXDp28vQ1RBICsgMCBvdmVyZmxvdyBob3Jpem9udGFsIGVtIDM5MCBweDwvdGV4dD4KICAgICAgICAgICAgCiAgPHJlY3QgeD0iMjAiIHk9IjM3NiIgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyOCIgcng9IjYiIGZpbGw9IiNlMmVjZTkiLz4KICA8dGV4dCB4PSIzNjAiIHk9IjM5NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMjMyMCI+RGlhZ3JhbWEgdMOpY25pY28gc2ludMOpdGljbyBzYW5pdGl6YWRvIChQb3J0ZsOzbGlvKSDigJQgRXZpZMOqbmNpYSBvcmlnaW5hbCBzb2Igc2lnaWxvIHByaXZhZG8gKExHUEQpPC90ZXh0Pgo8L3N2Zz4=", "orig_nome": "E04_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E04_mobile_390_collision.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}, {"id": "E05", "num": "Evidência 4", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Campo de busca encoberto pela lupa, faixa cortada e barra horizontal no desktop", "steps": "1. Acessar loja-a.exemplo.com.br no computador • 2. Inspecionar o campo de pesquisa superior e a barra horizontal inferior.", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDUiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwNSkiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTA1IOKAlCBPdmVyZmxvdyBIb3Jpem9udGFsIERlc2t0b3AgJmFtcDsgQ29saXPDo28gZGEgTHVwYSBuYSBCdXNjYTwvdGV4dD4KICA8dGV4dCB4PSIyNCIgeT0iNTQiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM5OWMyYmQiPkxvamEgQSAoTW9kYSBDYXN1YWwpIOKAoiBGcmVudGVzIDYgZSA3IChEZXNrdG9wIDEyODArIHB4KTwvdGV4dD4KICA8cmVjdCB4PSI1NDgiIHk9IjE4IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiMyNTYzZWIiLz4KICA8dGV4dCB4PSI2MjMiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPk3DiURJQSDigKIgUDI8L3RleHQ+CiAgCiAgPHJlY3QgeD0iMjQiIHk9IjkyIiB3aWR0aD0iNjcyIiBoZWlnaHQ9IjEyMiIgcng9IjEwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNjZmUwZGMiLz4KICA8dGV4dCB4PSI0MiIgeT0iMTIwIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYyMzIwIj4xLiBDYW1wbyBkZSBQZXNxdWlzYSBubyBDYWJlw6dhbGhvPC90ZXh0PgogIDxyZWN0IHg9IjQyIiB5PSIxMzYiIHdpZHRoPSI0MzAiIGhlaWdodD0iNDQiIHJ4PSI4IiBmaWxsPSIjZjhmYWZjIiBzdHJva2U9IiM5NGEzYjgiLz4KICA8dGV4dCB4PSI1OCIgeT0iMTYzIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyLjUiIGZpbGw9IiM2NDc0OGIiPkNhbXBvIGRlIHBlc3F1aXNhIFtwbGFjZWhvbGRlciBjb2xpZGUgYy8gw61jb25lXTwvdGV4dD4KICA8Y2lyY2xlIGN4PSI0NDUiIGN5PSIxNTgiIHI9IjE0IiBmaWxsPSIjZmVlMmUyIiBzdHJva2U9IiNkYzI2MjYiLz4KICA8dGV4dCB4PSI0NDUiIHk9IjE2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzk5MWIxYiI+8J+UjTwvdGV4dD4KICA8dGV4dCB4PSI0OTIiIHk9IjE1NSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmNzY2ZSIgZm9udC13ZWlnaHQ9IjcwMCI+Rml4OiBwYWRkaW5nLXJpZ2h0OiA0NHB4OzwvdGV4dD4KICA8dGV4dCB4PSI0OTIiIHk9IjE3NSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmaWxsPSIjNGI2MzVlIj5EZXNvYnN0cnVpIHBsYWNlaG9sZGVyIGUgZm9jbyBkZSBsZWl0dXJhPC90ZXh0PgoKICA8cmVjdCB4PSIyNCIgeT0iMjMyIiB3aWR0aD0iNjcyIiBoZWlnaHQ9IjEyNiIgcng9IjEwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiMyNTYzZWIiIHN0cm9rZS13aWR0aD0iMS44Ii8+CiAgPHRleHQgeD0iNDIiIHk9IjI1OCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzFlNDBhZiI+Mi4gT3ZlcmZsb3cgSG9yaXpvbnRhbCAmYW1wOyBSZWNvcnRlIGRvIFNlbG8gU1NMIG5vIFJvZGFww6k8L3RleHQ+CiAgPHJlY3QgeD0iNDIiIHk9IjI3NCIgd2lkdGg9IjU0MCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiNlMmVjZTkiLz4KICA8cmVjdCB4PSI1NTAiIHk9IjI3NCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIyOCIgcng9IjQiIGZpbGw9IiNmZWUyZTIiIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLWRhc2hhcnJheT0iNCAyIi8+CiAgPHRleHQgeD0iMzEyIiB5PSIyOTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMjMyMCI+TGFyZ3VyYSBkYSBWaWV3cG9ydCAoMTAwJSk8L3RleHQ+CiAgPHRleHQgeD0iNjE0IiB5PSIyOTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzk5MWIxYiI+U2VsbyBTU0wgY29ydGFkbzwvdGV4dD4KICA8dGV4dCB4PSI0MiIgeT0iMzI0IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj5SZWdyYSB0w6ljbmljYTogbG9jYWxpemFyIGVsZW1lbnRvIHJhaXogZXhjZWRlbnRlIGUgY29ycmlnaXIgbGFyZ3VyYS9ncmlkIChzZW0gbWFzY2FyYXIgdmlhIG92ZXJmbG93LXggZ2xvYmFsKS48L3RleHQ+CiAgPHRleHQgeD0iNDIiIHk9IjM0NCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmaWxsPSIjNGI2MzVlIj5SZXN1bHRhZG8gZXNwZXJhZG86IHNlbG8gZGUgc2VndXJhbsOnYSBpbnRlZ3JhbG1lbnRlIHZpc8OtdmVsICsgYmFycmEgZGUgcm9sYWdlbSBob3Jpem9udGFsIGVsaW1pbmFkYS48L3RleHQ+CiAgICAgICAgICAgIAogIDxyZWN0IHg9IjIwIiB5PSIzNzYiIHdpZHRoPSI2ODAiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjZTJlY2U5Ii8+CiAgPHRleHQgeD0iMzYwIiB5PSIzOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZpbGw9IiMwZjIzMjAiPkRpYWdyYW1hIHTDqWNuaWNvIHNpbnTDqXRpY28gc2FuaXRpemFkbyAoUG9ydGbDs2xpbykg4oCUIEV2aWTDqm5jaWEgb3JpZ2luYWwgc29iIHNpZ2lsbyBwcml2YWRvIChMR1BEKTwvdGV4dD4KPC9zdmc+", "orig_nome": "E05_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E05_desktop_overflow_search.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}, {"id": "E06", "num": "Evidência 5", "loja": "Loja A (Moda Casual)", "prio": "Média", "titulo": "Banner promocional de categoria com texto branco sobre fundo claro", "steps": "1. Acessar loja-a.exemplo.com.br • 2. Rolar até os blocos de categorias promocionais abaixo da capa principal.", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDYiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwNikiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTA2IOKAlCBCYWl4byBDb250cmFzdGUgVGlwb2dyw6FmaWNvIGVtIEJhbm5lciBQcm9tb2Npb25hbDwvdGV4dD4KICA8dGV4dCB4PSIyNCIgeT0iNTQiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM5OWMyYmQiPkxvamEgQSAoTW9kYSBDYXN1YWwpIOKAoiBBdWRpdG9yaWEgZGUgQ29udHJhc3RlICZhbXA7IExlaXR1cmEgVmlzdWFsPC90ZXh0PgogIDxyZWN0IHg9IjU0OCIgeT0iMTgiIHdpZHRoPSIxNTAiIGhlaWdodD0iMjgiIHJ4PSIxNCIgZmlsbD0iIzI1NjNlYiIvPgogIDx0ZXh0IHg9IjYyMyIgeT0iMzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+TcOJRElBIOKAoiBQMjwvdGV4dD4KICAKICA8cmVjdCB4PSIyNCIgeT0iOTIiIHdpZHRoPSIzMjAiIGhlaWdodD0iMjY2IiByeD0iMTAiIGZpbGw9IiNlNWU3ZWIiIHN0cm9rZT0iIzljYTNhZiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8cmVjdCB4PSI0MCIgeT0iMTA4IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iI2QxZDVkYiIvPgogIDx0ZXh0IHg9IjE4NCIgeT0iMTI4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjNGI1NTYzIj5BTlRFUyDigJQgRnVuZG8gQ2xhcm8gKyBUZXh0byBCcmFuY288L3RleHQ+CiAgPHJlY3QgeD0iNjQiIHk9IjE2OCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIxMDAiIHJ4PSI4IiBmaWxsPSIjZjNmNGY2Ii8+CiAgPHRleHQgeD0iMTg0IiB5PSIyMTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2QxZDVkYiIgc3Ryb2tlLXdpZHRoPSIwLjYiPkNBVEVHT1JJQSBYPC90ZXh0PgogIDxyZWN0IHg9IjEyNCIgeT0iMjI4IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2U1ZTdlYiIvPgogIDx0ZXh0IHg9IjE4NCIgeT0iMjQ2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZDFkNWRiIj5DT01QUkFSPC90ZXh0PgogIDx0ZXh0IHg9IjE4NCIgeT0iMzE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjOTkxYjFiIj5SYXrDo28gZGUgY29udHJhc3RlIGluc3VmaWNpZW50ZSAofjEuMzoxKTwvdGV4dD4KICA8dGV4dCB4PSIxODQiIHk9IjMzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzRiNTU2MyI+QWJhaXhvIGRvIG3DrW5pbW8gV0NBRyBBQSAoNC41OjEpPC90ZXh0PgoKICA8cmVjdCB4PSIzNzYiIHk9IjkyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI2NiIgcng9IjEwIiBmaWxsPSIjMGYyMzIwIiBzdHJva2U9IiMwZDk0ODgiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjM5MiIgeT0iMTA4IiB3aWR0aD0iMjg4IiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzEzNGU0YSIvPgogIDx0ZXh0IHg9IjUzNiIgeT0iMTI4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjY2NmYmYxIj5ERVBPSVMg4oCUIE92ZXJsYXkgRXNjdXJvIG91IEFydGUgQWp1c3RhZGE8L3RleHQ+CiAgPHJlY3QgeD0iNDE2IiB5PSIxNjgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMTAwIiByeD0iOCIgZmlsbD0icmdiYSgxNSwzNSwzMiwwLjc1KSIgc3Ryb2tlPSIjNWVlYWQ0Ii8+CiAgPHRleHQgeD0iNTM2IiB5PSIyMTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI4MDAiIGZpbGw9IiNmZmZmZmYiPkNBVEVHT1JJQSBYPC90ZXh0PgogIDxyZWN0IHg9IjQ3NiIgeT0iMjI4IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiMwZDk0ODgiLz4KICA8dGV4dCB4PSI1MzYiIHk9IjI0NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+Q09NUFJBUjwvdGV4dD4KICA8dGV4dCB4PSI1MzYiIHk9IjMxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzVlZWFkNCI+Q29udHJhc3RlIHJlc3RhdXJhZG8gKCZndDs9IDcuMDoxKTwvdGV4dD4KICA8dGV4dCB4PSI1MzYiIHk9IjMzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzk5YzJiZCI+TGVpdHVyYSBpbWVkaWF0YSBkbyB0w610dWxvIGUgZG8gQ1RBPC90ZXh0PgogICAgICAgICAgICAKICA8cmVjdCB4PSIyMCIgeT0iMzc2IiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjI4IiByeD0iNiIgZmlsbD0iI2UyZWNlOSIvPgogIDx0ZXh0IHg9IjM2MCIgeT0iMzk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGYyMzIwIj5EaWFncmFtYSB0w6ljbmljbyBzaW50w6l0aWNvIHNhbml0aXphZG8gKFBvcnRmw7NsaW8pIOKAlCBFdmlkw6puY2lhIG9yaWdpbmFsIHNvYiBzaWdpbG8gcHJpdmFkbyAoTEdQRCk8L3RleHQ+Cjwvc3ZnPg==", "orig_nome": "E06_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E06_wcag_contrast_banner.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}, {"id": "E07", "num": "Evidência 6", "loja": "Ambas as lojas", "prio": "Média", "titulo": "Botão 'ESGOTADO' em baixo contraste (PII mascarada nos testes)", "steps": "1. Abra um produto com tamanho riscado nas lojas • 2. Clique no tamanho esgotado e verifique a cor clara do botão.", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwNykiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTA3IOKAlCBFc3RhZG8gJ0VTR09UQURPJyBlbSBCYWl4byBDb250cmFzdGUgJmFtcDsgVml0cmluZSBTZW0gRXN0b3F1ZTwvdGV4dD4KICA8dGV4dCB4PSIyNCIgeT0iNTQiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM5OWMyYmQiPkFtYmFzIGFzIExvamFzIChBICZhbXA7IEIpIOKAoiBBdWRpdG9yaWEgZGUgQ2F0w6Fsb2dvICZhbXA7IERpc3BvbmliaWxpZGFkZTwvdGV4dD4KICA8cmVjdCB4PSI1NDgiIHk9IjE4IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjI4IiByeD0iMTQiIGZpbGw9IiMyNTYzZWIiLz4KICA8dGV4dCB4PSI2MjMiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmZmZmZmYiPk3DiURJQSAvIEFMVEE8L3RleHQ+CiAgCiAgPHJlY3QgeD0iMjQiIHk9IjkyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI2NiIgcng9IjEwIiBmaWxsPSIjZmZmZmZmIiBzdHJva2U9IiNjZmUwZGMiLz4KICA8dGV4dCB4PSI0MiIgeT0iMTIwIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYyMzIwIj5MZWdpYmlsaWRhZGUgZG8gRXN0YWRvIEluZGlzcG9uw612ZWw8L3RleHQ+CiAgPHJlY3QgeD0iNDIiIHk9IjEzOCIgd2lkdGg9IjI4NCIgaGVpZ2h0PSI0NCIgcng9IjgiIGZpbGw9IiNlNWU3ZWIiLz4KICA8dGV4dCB4PSIxODQiIHk9IjE2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2Y5ZmFmYiI+RVNHT1RBRE8gKGJhaXhvIGNvbnRyYXN0ZSBhdHVhbCk8L3RleHQ+CiAgPHRleHQgeD0iNDIiIHk9IjIwNiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzRiNjM1ZSI+4oaTIEFqdXN0ZSBDU1MgcmVjb21lbmRhZG86PC90ZXh0PgogIDxyZWN0IHg9IjQyIiB5PSIyMjAiIHdpZHRoPSIyODQiIGhlaWdodD0iNDQiIHJ4PSI4IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iMTg0IiB5PSIyNDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNmOGZhZmMiPkVTR09UQURPIChjb250cmFzdGUgV0NBRyBBQUEpPC90ZXh0PgogIDx0ZXh0IHg9IjQyIiB5PSIyOTQiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPuKAoiBDb211bmljYSBjbGFyYW1lbnRlIGluZGlzcG9uaWJpbGlkYWRlIGRvIHRhbWFuaG8uPC90ZXh0PgogIDx0ZXh0IHg9IjQyIiB5PSIzMTYiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMwZjIzMjAiPuKAoiBEYWRvcyBwZXNzb2FpcyBtYXNjYXJhZG9zIGVtIHRvZG9zIG9zIHRlc3Rlcy48L3RleHQ+CgogIDxyZWN0IHg9IjM3NiIgeT0iOTIiIHdpZHRoPSIzMjAiIGhlaWdodD0iMjY2IiByeD0iMTAiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iI2Q5NzcwNiIgc3Ryb2tlLXdpZHRoPSIxLjgiLz4KICA8dGV4dCB4PSIzOTQiIHk9IjEyMCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzkyNDAwZSI+VGF4YSBkZSBSdXB0dXJhIG5hIFZpdHJpbmUgRGVzdGFxdWVzIChMb2phIEIpPC90ZXh0PgogIDx0ZXh0IHg9IjM5NCIgeT0iMTY4IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjM2IiBmb250LXdlaWdodD0iODAwIiBmaWxsPSIjZDk3NzA2Ij4zOCw5JTwvdGV4dD4KICA8dGV4dCB4PSIzOTQiIHk9IjE5MiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMi41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMGYyMzIwIj43IGRlIDE4IHByb2R1dG9zIGV4aWJpZG9zIG5hIDHCqiBkb2JyYSBzZW0gZXN0b3F1ZTwvdGV4dD4KICA8cmVjdCB4PSIzOTQiIHk9IjIxMCIgd2lkdGg9IjI4NCIgaGVpZ2h0PSIyMCIgcng9IjYiIGZpbGw9IiNkY2ZjZTciLz4KICA8cmVjdCB4PSIzOTQiIHk9IjIxMCIgd2lkdGg9IjExMCIgaGVpZ2h0PSIyMCIgcng9IjYiIGZpbGw9IiNkYzI2MjYiLz4KICA8dGV4dCB4PSIzOTQiIHk9IjI1NCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+4oCiIEltcGFjdG86IGNsaXF1ZXMgZGVzcGVyZGnDp2Fkb3MgbmEgcMOhZ2luYSBpbmljaWFsLjwvdGV4dD4KICA8dGV4dCB4PSIzOTQiIHk9IjI3NiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+4oCiIFNvbHXDp8OjbzogcmVncmEgZGUgb3JkZW5hw6fDo28gcHJpb3JpemFuZG8gZ3JhZGUgYXRpdmEuPC90ZXh0PgogIDx0ZXh0IHg9IjM5NCIgeT0iMjk4IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGY3NjZlIiBmb250LXdlaWdodD0iNjAwIj7igKIgRXNjb3BvIEJhc2U6IHJlb3JkZW5hw6fDo28gZGlyZXRhIHBlbG8gcGFpbmVsLjwvdGV4dD4KICAgICAgICAgICAgCiAgPHJlY3QgeD0iMjAiIHk9IjM3NiIgd2lkdGg9IjY4MCIgaGVpZ2h0PSIyOCIgcng9IjYiIGZpbGw9IiNlMmVjZTkiLz4KICA8dGV4dCB4PSIzNjAiIHk9IjM5NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjYwMCIgZmlsbD0iIzBmMjMyMCI+RGlhZ3JhbWEgdMOpY25pY28gc2ludMOpdGljbyBzYW5pdGl6YWRvIChQb3J0ZsOzbGlvKSDigJQgRXZpZMOqbmNpYSBvcmlnaW5hbCBzb2Igc2lnaWxvIHByaXZhZG8gKExHUEQpPC90ZXh0Pgo8L3N2Zz4=", "orig_nome": "E07_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E07_out_of_stock_rupture.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}, {"id": "E08", "num": "Evidência 7", "loja": "Loja A (Moda Casual)", "prio": "Ponto Forte", "titulo": "Referência positiva: página de produto mobile clara e com simulação de frete funcional", "steps": "1. Abra um vestido disponível em loja-a.exemplo.com.br no celular • 2. Simule qualquer CEP válido para confirmar o cálculo.", "img": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MjAgNDIwIiB3aWR0aD0iNzIwIiBoZWlnaHQ9IjQyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Imhkcl9FMDgiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA5MWUxYyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMjNjMzciLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI3MjAiIGhlaWdodD0iNDIwIiByeD0iMTQiIGZpbGw9IiNmMWY1ZjQiLz4KICA8cmVjdCB3aWR0aD0iNzIwIiBoZWlnaHQ9IjcyIiByeD0iMTQiIGZpbGw9InVybCgjaGRyX0UwOCkiLz4KICA8cmVjdCB5PSI1OCIgd2lkdGg9IjcyMCIgaGVpZ2h0PSIxNCIgZmlsbD0iIzBlMmUyYSIvPgogIDx0ZXh0IHg9IjI0IiB5PSIzMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiI+RTA4IOKAlCBSZWZlcsOqbmNpYSBQb3NpdGl2YTogUERQIE1vYmlsZSAmYW1wOyBGcmV0ZSBGdW5jaW9uYWw8L3RleHQ+CiAgPHRleHQgeD0iMjQiIHk9IjU0IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjOTljMmJkIj5Mb2phIEEgKE1vZGEgQ2FzdWFsKSDigKIgQmFzZWxpbmUgUG9zaXRpdm8gYSBQcmVzZXJ2YXI8L3RleHQ+CiAgPHJlY3QgeD0iNTQ4IiB5PSIxOCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSIyOCIgcng9IjE0IiBmaWxsPSIjMTZhMzRhIi8+CiAgPHRleHQgeD0iNjIzIiB5PSIzNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5QT05UTyBGT1JURTwvdGV4dD4KICAKICA8cmVjdCB4PSI0NCIgeT0iOTIiIHdpZHRoPSIyMTAiIGhlaWdodD0iMjY4IiByeD0iMTgiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0iIzE2YTM0YSIgc3Ryb2tlLXdpZHRoPSIyLjUiLz4KICA8cmVjdCB4PSI2MCIgeT0iMTA4IiB3aWR0aD0iMTc4IiBoZWlnaHQ9IjI4IiByeD0iNiIgZmlsbD0iIzE2NjUzNCIvPgogIDx0ZXh0IHg9IjE0OSIgeT0iMTI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjZmZmZmZmIj5QRFAgTW9iaWxlIExpbXBhICgzOTAgcHgpPC90ZXh0PgogIDxyZWN0IHg9IjYwIiB5PSIxNDYiIHdpZHRoPSIxNzgiIGhlaWdodD0iNTgiIHJ4PSI2IiBmaWxsPSIjZjBmZGY0IiBzdHJva2U9IiM4NmVmYWMiLz4KICA8dGV4dCB4PSIxNDkiIHk9IjE3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMS41IiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTY2NTM0Ij5Gb3RvICsgTWVkaWRhcyArIFByZcOnbyBQaXg8L3RleHQ+CiAgPHRleHQgeD0iMTQ5IiB5PSIxOTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAuNSIgZmlsbD0iIzE2NjUzNCI+SGllcmFycXVpYSB2aXN1YWwgcHJlc2VydmFkYTwvdGV4dD4KICA8cmVjdCB4PSI2MCIgeT0iMjE0IiB3aWR0aD0iMTc4IiBoZWlnaHQ9IjEyOCIgcng9IjYiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2NiZDVlMSIvPgogIDx0ZXh0IHg9IjcyIiB5PSIyMzQiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMwZjIzMjAiPkPDoWxjdWxvIENFUCAoNCBvcMOnw7Vlcyk6PC90ZXh0PgogIDx0ZXh0IHg9IjcyIiB5PSIyNTYiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMxNjY1MzQiPuKckyBTRURFWDwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iMjc2IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjMTY2NTM0Ij7inJMgUEFDPC90ZXh0PgogIDx0ZXh0IHg9IjcyIiB5PSIyOTYiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiMxNjY1MzQiPuKckyBSZXRpcmFkYSBHcmF0dWl0YSBMb2NhbDwvdGV4dD4KICA8dGV4dCB4PSI3MiIgeT0iMzE2IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjMTY2NTM0Ij7inJMgRW50cmVnYSBFeHByZXNzYSBMb2NhbDwvdGV4dD4KCiAgPHJlY3QgeD0iMjkwIiB5PSI5MiIgd2lkdGg9IjQwNiIgaGVpZ2h0PSIyNjgiIHJ4PSIxMCIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjY2ZlMGRjIi8+CiAgPHRleHQgeD0iMzA4IiB5PSIxMjAiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMuNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iIzE2NjUzNCI+UG9yIHF1ZSBkb2N1bWVudGFyIFBvbnRvcyBGb3J0ZXMgbm8gRGlhZ27Ds3N0aWNvPzwvdGV4dD4KICA8dGV4dCB4PSIzMDgiIHk9IjE1MCIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+MS4gRXZpdGEgcmVncmVzc8O1ZXMgZHVyYW50ZSBhcyBjb3JyZcOnw7VlcyBkYSBGYXNlIDIgKGJhc2VsaW5lIHByb3RlZ2lkbykuPC90ZXh0PgogIDx0ZXh0IHg9IjMwOCIgeT0iMTc2IiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj4yLiBTZXJ2ZSBkZSBwYWRyw6NvLW91cm8gaW50ZXJubyBwYXJhIHJlcGxpY2FyIGJvYXMgcHLDoXRpY2FzIGVudHJlIGxvamFzLjwvdGV4dD4KICA8dGV4dCB4PSIzMDgiIHk9IjIwMiIgZm9udC1mYW1pbHk9IlNlZ29lIFVJLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzBmMjMyMCI+My4gRGVtb25zdHJhIHF1ZSBvIGPDoWxjdWxvIGRlIGZyZXRlIG11bHRpLW1vZGFsIGZ1bmNpb25hIHF1YW5kbyBhPC90ZXh0PgogIDx0ZXh0IHg9IjMyMiIgeT0iMjIwIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMGYyMzIwIj5tYXNzYSBkbyBjYXTDoWxvZ28gcmVzcGVpdGEgYSB1bmlkYWRlIGNvcnJldGEgZW0gcXVpbG9ncmFtYXMuPC90ZXh0PgogIDxyZWN0IHg9IjMwOCIgeT0iMjUwIiB3aWR0aD0iMzcwIiBoZWlnaHQ9Ijg4IiByeD0iOCIgZmlsbD0iI2RjZmNlNyIvPgogIDx0ZXh0IHg9IjQ5MyIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyLjUiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiMxNjY1MzQiPlBhZHLDo28gZGUgUmVmZXLDqm5jaWEgVmFsaWRhZG88L3RleHQ+CiAgPHRleHQgeD0iNDkzIiB5PSIzMDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSwgQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEuNSIgZmlsbD0iIzE2NjUzNCI+NCBtb2RhbGlkYWRlcyBkZSBlbnRyZWdhIGF0aXZhcyArIHRhYmVsYSBkZSBtZWRpZGFzPC90ZXh0PgogIDx0ZXh0IHg9IjQ5MyIgeT0iMzIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExLjUiIGZpbGw9IiMxNjY1MzQiPkNvbnNpc3TDqm5jaWEgdG90YWwgZW50cmUgdml0cmluZSBlIGNoZWNrb3V0PC90ZXh0PgogICAgICAgICAgICAKICA8cmVjdCB4PSIyMCIgeT0iMzc2IiB3aWR0aD0iNjgwIiBoZWlnaHQ9IjI4IiByeD0iNiIgZmlsbD0iI2UyZWNlOSIvPgogIDx0ZXh0IHg9IjM2MCIgeT0iMzk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iU2Vnb2UgVUksIEFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNjAwIiBmaWxsPSIjMGYyMzIwIj5EaWFncmFtYSB0w6ljbmljbyBzaW50w6l0aWNvIHNhbml0aXphZG8gKFBvcnRmw7NsaW8pIOKAlCBFdmlkw6puY2lhIG9yaWdpbmFsIHNvYiBzaWdpbG8gcHJpdmFkbyAoTEdQRCk8L3RleHQ+Cjwvc3ZnPg==", "orig_nome": "E08_captura_original_sigilosa.jpg", "orig_sha256": "[OMITIDO POR PRIVACIDADE — CUSTÓDIA LOCAL]", "deriv_nome": "E08_mobile_pdp_baseline.svg", "deriv_dim": "720x420 px (SVG vetorial inline + arquivo em evidence/synthetic-diagrams/)", "deriv_sha256": "Diagrama vetorial sanitizado (substitui captura Q72 da cliente)", "transformacao": "Substituição integral da captura real por diagrama vetorial SVG reproduzindo a métrica técnica sem marca, plataforma ou PII.", "relacao": "Representação técnica sanitizada; evidência original preservada offline sob custódia SHA-256."}]};
+
+const ROUTES = {
+  "sec-01": {pt: "1. Apresentação & Resumo Técnico", en: "1. Overview & Technical Summary"},
+  "sec-02": {pt: "2. Resumo do Diagnóstico (Funil 48 → 35)", en: "2. Diagnostic Summary (Funnel 48 → 35)"},
+  "sec-03": {pt: "3. Indicadores Consolidados", en: "3. Consolidated Metrics"},
+  "sec-04": {pt: "4. Comparativo entre Lojas A & B", en: "4. Cross-Store Comparison (A vs B)"},
+  "sec-05": {pt: "5. Problemas de Data Quality & UX", en: "5. Data Quality & UX Findings"},
+  "sec-06": {pt: "6. Classificação por Criticidade", en: "6. Severity Classification"},
+  "sec-07": {pt: "7. Diagramas de Evidências (7) & Custódia", en: "7. Synthetic Diagrams (7) & Custody"},
+  "sec-08": {pt: "8. Matriz Executável de Melhorias (35)", en: "8. Actionable Matrix (35 Items)"},
+  "sec-09": {pt: "9. Dependências, LGPD & Segurança", en: "9. Dependencies, LGPD & Security"},
+  "sec-10": {pt: "10. Plano de Ação em 4 Ondas", en: "10. 4-Wave Action Plan"},
+  "sec-11": {pt: "11. Governança Fase 2 (Template Sanitizado)", en: "11. Phase 2 Governance (Template)"},
+  "sec-12": {pt: "12. Metodologia Data Engineering (8 Frentes)", en: "12. Data Engineering (8 Workstreams)"}
+};
+
+let currentLang = "pt";
+
+function toggleLang() {
+  currentLang = currentLang === "pt" ? "en" : "pt";
+  const en = currentLang === "en";
+  document.documentElement.lang = en ? "en" : "pt-BR";
+  document.getElementById("langBtn").textContent = en ? "🌐 PT" : "🌐 EN";
+  document.getElementById("brandTitle").textContent = en ? "Portfolio Case — E-commerce Data Quality & UX Audit" : "Case Portfólio — Auditoria de Dados & UX E-commerce";
+  document.getElementById("brandSub").textContent = en ? "Stores A & B (Anonymized) | Gabriel Gomes da Silva • Data Engineering" : "Lojas A & B (Anonimizado) | Gabriel Gomes da Silva • Engenharia de Dados";
+  document.getElementById("pillTag").textContent = en ? "Sanitized Case • LGPD" : "Case Sanitizado • LGPD";
+  document.getElementById("searchBtn").textContent = en ? "🔍 Search" : "🔍 Buscar";
+  document.getElementById("printBtn").textContent = en ? "🖨 Save PDF" : "🖨 Salvar PDF";
+  document.getElementById("backHomeBtn").textContent = en ? "← Back to Overview" : "← Voltar à Apresentação";
+  document.getElementById("enSummaryBanner").style.display = en ? "block" : "none";
+  document.getElementById("s-input").placeholder = en ? "Search improvement (1080 KGM, HTTP 404, shipping, mobile), diagram or view..." : "Buscar melhoria (1080 KGM, HTTP 404, frete, mobile), diagrama ou seção...";
+  document.getElementById("f-q").placeholder = en ? "Search symptom, HTTP, SKU, shipping or fix..." : "Pesquisar por sintoma, HTTP, SKU, frete ou solução...";
+  document.getElementById("btnClearFilters").textContent = en ? "Reset filters" : "Limpar filtros";
+  document.getElementById("btnExportCsv").textContent = en ? "Export CSV" : "Exportar CSV";
+  document.getElementById("lbPrev").textContent = en ? "← Previous" : "← Anterior";
+  document.getElementById("lbNext").textContent = en ? "Next →" : "Próxima →";
+  document.getElementById("lbClose").textContent = en ? "✕ Close (Esc)" : "✕ Fechar (Esc)";
+  document.querySelectorAll(".dir-link").forEach(a => {
+    const r = a.dataset.route;
+    if (ROUTES[r]) {
+      const sp = a.querySelector(".badge");
+      a.textContent = en ? ROUTES[r].en : ROUTES[r].pt;
+      if (sp) { sp.textContent = en ? "Home" : "Início"; a.appendChild(document.createTextNode(" ")); a.appendChild(sp); }
+    }
+  });
+  updateIndicators();
+  renderTable();
+  const id = (location.hash || "#sec-01").replace(/^#/, "");
+  const activeId = ROUTES[id] ? id : "sec-01";
+  document.getElementById("wsBreadcrumb").textContent = en ? ROUTES[activeId].en : ROUTES[activeId].pt;
+}
+
+const TEMPLATE_GOVERNANCA_TXT = `TEMPLATE GENÉRICO DE AUTORIZAÇÃO DOCUMENTADA — FASE 2 (MODELO SANITIZADO PARA PORTFÓLIO)
+Autor da metodologia: Gabriel Gomes da Silva (Engenharia de Dados)
+
+1. IDENTIFICAÇÃO DAS PARTES
+- Contratante: [RAZÃO SOCIAL / CNPJ DA ORGANIZAÇÃO CLIENTE]
+- Profissional Responsável: Gabriel Gomes da Silva (Engenharia de Dados)
+- Usuário Colaborador Nominal: [E-MAIL NOMINAL TEMPORÁRIO]
+
+2. ESCOPO SELECIONÁVEL
+[ ] OPÇÃO 2-A — Somente Diagnóstico Interno Aprofundado (Modo Leitura nos códigos do tema/painel)
+[ ] OPÇÃO 2-B — Diagnóstico Interno (2-A) + Início das Correções Aprovadas (com backup prévio e plano de reversão)
+
+3. PRINCÍPIO DO MENOR PRIVILÉGIO (LGPD — LEI Nº 13.709/2018)
+- Liberado: Layout/CSS, Produtos, Configurações de Entrega e Marketing/Analytics.
+- Bloqueado: Clientes, Pedidos/Vendas e Financeiro/Pagamentos.
+- Assinatura eletrônica recomendada com comprovação de autoria, carimbo de tempo e integridade documental.
+`;
+
+let currentEvIdx = 0;
+
+function navigate() {
+  let id = (location.hash || "#sec-01").replace(/^#/, "");
+  if (!ROUTES[id]) id = "sec-01";
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.getElementById("wsBreadcrumb").textContent = currentLang === "en" ? ROUTES[id].en : ROUTES[id].pt;
+  document.getElementById("backHomeBtn").classList.toggle("hidden", id === "sec-01");
+  document.querySelectorAll(".dir-link").forEach(a => a.classList.toggle("active", a.dataset.route === id));
+  if (window.innerWidth <= 768) document.getElementById("wsSidebar").classList.add("collapsed");
+  window.scrollTo({top: 0, behavior: "auto"});
+}
+window.addEventListener("hashchange", navigate);
+
+function toggleSidebar() { document.getElementById("wsSidebar").classList.toggle("collapsed"); }
+function toggleTheme() {
+  const h = document.documentElement;
+  const dark = h.getAttribute("data-theme") === "dark";
+  h.setAttribute("data-theme", dark ? "light" : "dark");
+  document.getElementById("themeBtn").textContent = dark ? "🌙" : "☀";
+}
+
+function pb(p) {
+  if (p.includes("Crítica")) return '<span class="badge b-danger">Crítica</span>';
+  if (p.includes("Alta")) return '<span class="badge b-warn">Alta</span>';
+  if (p.includes("Média")) return '<span class="badge b-med">Média</span>';
+  if (p.includes("Forte")) return '<span class="badge b-ok">Ponto Forte</span>';
+  return '<span class="badge b-priv">' + p + '</span>';
+}
+
+function renderHBar(elId, rows, maxVal) {
+  const w = 460, rowH = 34, h = rows.length * rowH + 14;
+  const bars = rows.map((r, idx) => {
+    const y = idx * rowH + 8;
+    const bw = r.val === 0 ? 0 : Math.max(8, Math.round((r.val / maxVal) * 235));
+    return `<g>
+      <text x="4" y="${y + 16}" font-size="12" font-weight="600" fill="currentColor">${r.label}</text>
+      <rect x="180" y="${y + 3}" width="235" height="18" rx="5" fill="rgba(13,148,136,0.12)"/>
+      <rect x="180" y="${y + 3}" width="${bw}" height="18" rx="5" fill="${r.color}"/>
+      <text x="424" y="${y + 16}" font-size="12.5" font-weight="800" fill="currentColor">${r.val}</text>
+    </g>`;
+  }).join("");
+  document.getElementById(elId).innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Gráfico de barras horizontais">${bars}</svg>`;
+}
+
+function computeStats(storeFilter) {
+  const list = DIAGNOSTICO_DATA.melhorias.filter(m => storeFilter === "ALL" || m.loja === storeFilter);
+  const count = (fn) => list.filter(fn).length;
+  return {
+    total: list.length,
+    lojaA: count(m => m.loja === "Loja A (Moda Casual)"),
+    lojaB: count(m => m.loja === "Loja B (Moda Festa)"),
+    crit: count(m => m.prio === "Crítica"),
+    alta: count(m => m.prio === "Alta"),
+    media: count(m => m.prio === "Média"),
+    baixa: count(m => m.prio === "Baixa"),
+    base: count(m => m.camada.toLowerCase().includes("base")),
+    cond: count(m => m.camada.toLowerCase().includes("condicionada")),
+    evids: DIAGNOSTICO_DATA.evidencias.filter(e => storeFilter === "ALL" || e.loja === storeFilter || e.loja.includes("Ambas")).length
+  };
+}
+
+function updateIndicators() {
+  const sf = document.getElementById("kpi-store-filter").value;
+  const s = computeStats(sf);
+  const en = currentLang === "en";
+  document.getElementById("kpi-total").textContent = s.total;
+  document.getElementById("kpi-lojas-sub").textContent = sf === "ALL" ? (en ? `${s.lojaA} Store A + ${s.lojaB} Store B` : `${s.lojaA} Loja A + ${s.lojaB} Loja B`) : (en ? `Active filter: ${sf}` : `Recorte ativo: ${sf}`);
+  document.getElementById("kpi-base").textContent = s.base;
+  document.getElementById("kpi-cond").textContent = s.cond;
+  document.getElementById("kpi-crit-alta").textContent = `${s.crit} / ${s.alta}`;
+  document.getElementById("kpi-med-bai").textContent = `${s.media} / ${s.baixa}`;
+  document.getElementById("kpi-evids").textContent = s.evids;
+
+  const maxPrio = Math.max(s.crit, s.alta, s.media, s.baixa, 1);
+  renderHBar("chart-prio", [
+    {label: en ? "Critical Priority" : "Prioridade Crítica", val: s.crit, color: "#dc2626"},
+    {label: en ? "High Priority" : "Prioridade Alta", val: s.alta, color: "#d97706"},
+    {label: en ? "Medium Priority" : "Prioridade Média", val: s.media, color: "#2563eb"},
+    {label: en ? "Low Priority" : "Prioridade Baixa", val: s.baixa, color: "#0d9488"}
+  ], maxPrio);
+
+  const maxCam = Math.max(s.base, s.cond, s.lojaA, s.lojaB, 1);
+  renderHBar("chart-camada", [
+    {label: en ? "Base Scope (Admin/CSS)" : "Escopo Base (Painel/CSS)", val: s.base, color: "#16a34a"},
+    {label: en ? "Conditional (Theme/Plan)" : "Condicionadas (Tema/Plano)", val: s.cond, color: "#d97706"},
+    {label: en ? "Store A (Casual)" : "Loja A (Moda Casual)", val: s.lojaA, color: "#0d9488"},
+    {label: en ? "Store B (Eveningwear)" : "Loja B (Moda Festa)", val: s.lojaB, color: "#2563eb"}
+  ], maxCam);
+
+  const g = computeStats("ALL");
+  document.getElementById("crit-cnt-crit").textContent = g.crit;
+  document.getElementById("crit-cnt-alta").textContent = g.alta;
+  document.getElementById("crit-cnt-media").textContent = g.media;
+  document.getElementById("crit-cnt-baixa").textContent = g.baixa;
+}
+
+function goWithPriority(prio) {
+  document.getElementById("f-s").value = "ALL";
+  document.getElementById("f-p").value = prio;
+  document.getElementById("f-c").value = "ALL";
+  document.getElementById("f-q").value = "";
+  renderTable();
+  location.hash = "#sec-08";
+}
+
+function renderProblemsAndEvidences() {
+  document.getElementById("op-list").innerHTML = DIAGNOSTICO_DATA.oportunidades.map(o => `
+    <div class="q-card glow">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h3 style="margin:0;color:var(--text)">${o.titulo}</h3>${pb(o.prio)}
+      </div>
+      <p><strong>Problema identificado:</strong> ${o.problema}</p>
+      <p><strong>Consequência para a cliente:</strong> ${o.consequencia}</p>
+      <p><strong>Encaminhamento recomendado:</strong> ${o.solucao}</p>
+      <p style="margin-bottom:0"><strong>Benefício esperado:</strong> ${o.beneficio}</p>
+    </div>
+  `).join("");
+
+  document.getElementById("ev-gallery").innerHTML = DIAGNOSTICO_DATA.evidencias.map((e, idx) => `
+    <article class="ev-card">
+      <div class="ev-img" onclick="openLightbox(${idx})" tabindex="0" role="button" aria-label="Ampliar ${e.num}: ${e.titulo}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLightbox(${idx});}">
+        <img src="${e.img}" alt="${e.titulo}">
+      </div>
+      <div class="ev-body">
+        ${pb(e.prio)} <span class="badge b-priv">${e.loja}</span> <span class="badge b-info">${e.id} • ${e.num}</span>
+        <h4>${e.titulo}</h4>
+        <p class="lbl">Protocolo de reprodução técnica</p>
+        <p style="color:var(--text)">${e.steps}</p>
+        <p><strong>Custódia original:</strong> <code>${e.orig_sha256}</code><br>
+        <strong>Ativo no portfólio:</strong> <code>${e.deriv_dim}</code></p>
+      </div>
+    </article>
+  `).join("");
+
+  document.getElementById("sha-trace-body").innerHTML = DIAGNOSTICO_DATA.evidencias.map(e => `
+    <tr>
+      <td class="nowrap"><strong>${e.id}</strong></td>
+      <td><code>${e.orig_nome}</code></td>
+      <td>${e.titulo}</td>
+      <td><code>${e.orig_sha256}</code></td>
+      <td><code>${e.deriv_nome}</code><br><small>${e.deriv_dim}</small></td>
+      <td>${e.deriv_sha256}</td>
+      <td>${e.transformacao}</td>
+      <td>${e.relacao}</td>
+    </tr>
+  `).join("");
+}
+
+function renderTable() {
+  const q = (document.getElementById("f-q").value || "").toLowerCase().trim();
+  const s = document.getElementById("f-s").value;
+  const p = document.getElementById("f-p").value;
+  const c = document.getElementById("f-c").value;
+  const rows = DIAGNOSTICO_DATA.melhorias.filter(m =>
+    (s === "ALL" || m.loja === s) &&
+    (p === "ALL" || m.prio === p) &&
+    (c === "ALL" || (c === "BASE" && m.camada.toLowerCase().includes("base")) || (c === "COND" && m.camada.toLowerCase().includes("condicionada"))) &&
+    (!q || (m.ref + " " + m.loja + " " + m.titulo + " " + m.problema + " " + m.solucao + " " + m.beneficio).toLowerCase().includes(q))
+  );
+  document.getElementById("f-cnt").textContent = `Exibindo ${rows.length} de ${DIAGNOSTICO_DATA.melhorias.length} melhorias recomendadas.`;
+  const tbody = document.getElementById("m-body");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhuma melhoria encontrada para os filtros informados. Clique em <strong>Limpar filtros</strong> para visualizar todas as 35 ações.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(m => `
+    <tr>
+      <td class="nowrap"><strong>${m.loja}</strong></td>
+      <td class="nowrap">${pb(m.prio)}</td>
+      <td><strong>${m.titulo}</strong><br><span style="color:var(--muted)">${m.problema}</span></td>
+      <td>${m.solucao}</td>
+      <td>${m.beneficio}</td>
+      <td class="nowrap"><span class="badge ${m.camada.toLowerCase().includes('base')?'b-ok':'b-warn'}">${m.camada}</span></td>
+    </tr>
+  `).join("");
+}
+
+function clearFilters() {
+  document.getElementById("f-q").value = "";
+  document.getElementById("f-s").value = "ALL";
+  document.getElementById("f-p").value = "ALL";
+  document.getElementById("f-c").value = "ALL";
+  renderTable();
+}
+
+function exportFilteredCSV() {
+  const q = (document.getElementById("f-q").value || "").toLowerCase().trim();
+  const s = document.getElementById("f-s").value;
+  const p = document.getElementById("f-p").value;
+  const c = document.getElementById("f-c").value;
+  const rows = DIAGNOSTICO_DATA.melhorias.filter(m =>
+    (s === "ALL" || m.loja === s) &&
+    (p === "ALL" || m.prio === p) &&
+    (c === "ALL" || (c === "BASE" && m.camada.toLowerCase().includes("base")) || (c === "COND" && m.camada.toLowerCase().includes("condicionada"))) &&
+    (!q || (m.ref + " " + m.loja + " " + m.titulo + " " + m.problema + " " + m.solucao + " " + m.beneficio).toLowerCase().includes(q))
+  );
+  const hdr = ["Loja", "Prioridade", "Titulo", "Problema", "Solucao", "Beneficio_Esperado", "Camada"];
+  const lines = [hdr.join(";"), ...rows.map(m => [m.loja, m.prio, m.titulo, m.problema, m.solucao, m.beneficio, m.camada].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(";"))];
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], {type: "text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "case_ecommerce_35_melhorias_sanitizado.csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function downloadSanitizedTemplate() {
+  const blob = new Blob([TEMPLATE_GOVERNANCA_TXT], {type: "text/plain;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "TEMPLATE_GOVERNANCA_FASE2_SANITIZADO.txt";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function printFullReport() {
+  document.body.classList.remove("print-termo-only");
+  window.print();
+}
+function printTermoOnly() {
+  document.body.classList.add("print-termo-only");
+  window.print();
+  setTimeout(() => document.body.classList.remove("print-termo-only"), 500);
+}
+
+function openLightbox(idx) {
+  currentEvIdx = (idx + DIAGNOSTICO_DATA.evidencias.length) % DIAGNOSTICO_DATA.evidencias.length;
+  const ev = DIAGNOSTICO_DATA.evidencias[currentEvIdx];
+  document.getElementById("lbi").src = ev.img;
+  document.getElementById("lbi").alt = ev.titulo;
+  document.getElementById("lbCap").innerHTML = `<strong>${ev.id} (${ev.loja} • ${ev.prio})</strong> — ${ev.titulo}`;
+  document.getElementById("lb").classList.add("open");
+}
+function stepLightbox(delta) { openLightbox(currentEvIdx + delta); }
+function closeLightbox() { document.getElementById("lb").classList.remove("open"); }
+
+function openSearch() {
+  document.getElementById("searchModal").classList.add("open");
+  document.getElementById("s-input").value = "";
+  runSearch();
+  setTimeout(() => document.getElementById("s-input").focus(), 40);
+}
+function closeSearch() { document.getElementById("searchModal").classList.remove("open"); }
+function runSearch() {
+  const q = document.getElementById("s-input").value.toLowerCase().trim();
+  const res = [];
+  Object.entries(ROUTES).forEach(([k, v]) => {
+    const lbl = currentLang === "en" ? v.en : v.pt;
+    if (!q || (k + " " + v.pt + " " + v.en).toLowerCase().includes(q)) res.push({label: lbl, tag: currentLang === "en" ? "Section" : "Seção", href: "#" + k});
+  });
+  if (q) {
+    DIAGNOSTICO_DATA.melhorias.forEach(m => {
+      if ((m.loja + " " + m.titulo + " " + m.problema + " " + m.solucao).toLowerCase().includes(q)) {
+        res.push({label: `${m.loja} (${m.prio}) — ${m.titulo}`, tag: "Melhoria", href: "#sec-08"});
+      }
+    });
+    DIAGNOSTICO_DATA.evidencias.forEach(e => {
+      if ((e.id + " " + e.titulo + " " + e.loja).toLowerCase().includes(q)) {
+        res.push({label: `${e.id} — ${e.titulo}`, tag: "Diagrama", href: "#sec-07"});
+      }
+    });
+  }
+  document.getElementById("s-res").innerHTML = res.slice(0, 18).map(it =>
+    `<a class="s-item" href="${it.href}" onclick="closeSearch()"><span>${it.label}</span><span class="badge b-info">${it.tag}</span></a>`
+  ).join("") || '<p style="color:var(--muted);font-size:13px">Nenhum resultado encontrado.</p>';
+}
+
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+  if (e.key === "Escape") { closeSearch(); closeLightbox(); }
+  if (document.getElementById("lb").classList.contains("open")) {
+    if (e.key === "ArrowRight") stepLightbox(1);
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+  }
+});
+
+if (window.innerWidth <= 768) document.getElementById("wsSidebar").classList.add("collapsed");
+updateIndicators();
+renderProblemsAndEvidences();
+renderTable();
+navigate();
+
+</script>
+</body>
+</html>

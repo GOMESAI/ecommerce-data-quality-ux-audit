@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420">
+  <defs>
+    <linearGradient id="hdr_E07" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#091e1c"/>
+      <stop offset="100%" stop-color="#123c37"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="420" rx="14" fill="#f1f5f4"/>
+  <rect width="720" height="72" rx="14" fill="url(#hdr_E07)"/>
+  <rect y="58" width="720" height="14" fill="#0e2e2a"/>
+  <text x="24" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#ffffff">E07 — Estado 'ESGOTADO' em Baixo Contraste &amp; Vitrine Sem Estoque</text>
+  <text x="24" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#99c2bd">Ambas as Lojas (A &amp; B) • Auditoria de Catálogo &amp; Disponibilidade</text>
+  <rect x="548" y="18" width="150" height="28" rx="14" fill="#2563eb"/>
+  <text x="623" y="36" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">MÉDIA / ALTA</text>
+  
+  <rect x="24" y="92" width="320" height="266" rx="10" fill="#ffffff" stroke="#cfe0dc"/>
+  <text x="42" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f2320">Legibilidade do Estado Indisponível</text>
+  <rect x="42" y="138" width="284" height="44" rx="8" fill="#e5e7eb"/>
+  <text x="184" y="165" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#f9fafb">ESGOTADO (baixo contraste atual)</text>
+  <text x="42" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#4b635e">↓ Ajuste CSS recomendado:</text>
+  <rect x="42" y="220" width="284" height="44" rx="8" fill="#1e293b"/>
+  <text x="184" y="247" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">ESGOTADO (contraste WCAG AAA)</text>
+  <text x="42" y="294" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">• Comunica claramente indisponibilidade do tamanho.</text>
+  <text x="42" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">• Dados pessoais mascarados em todos os testes.</text>
+
+  <rect x="376" y="92" width="320" height="266" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+  <text x="394" y="120" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#92400e">Taxa de Ruptura na Vitrine Destaques (Loja B)</text>
+  <text x="394" y="168" font-family="Segoe UI, Arial, sans-serif" font-size="36" font-weight="800" fill="#d97706">38,9%</text>
+  <text x="394" y="192" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#0f2320">7 de 18 produtos exibidos na 1ª dobra sem estoque</text>
+  <rect x="394" y="210" width="284" height="20" rx="6" fill="#dcfce7"/>
+  <rect x="394" y="210" width="110" height="20" rx="6" fill="#dc2626"/>
+  <text x="394" y="254" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">• Impacto: cliques desperdiçados na página inicial.</text>
+  <text x="394" y="276" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f2320">• Solução: regra de ordenação priorizando grade ativa.</text>
+  <text x="394" y="298" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#0f766e" font-weight="600">• Escopo Base: reordenação direta pelo painel.</text>
+            
+  <rect x="20" y="376" width="680" height="28" rx="6" fill="#e2ece9"/>
+  <text x="360" y="394" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0f2320">Diagrama técnico sintético sanitizado (Portfólio) — Evidência original sob sigilo privado (LGPD)</text>
+</svg>
